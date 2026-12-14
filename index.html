@@ -467,7 +467,90 @@ body.trillada #trillBanner{display:flex}
 .popup-head{padding-right:34px !important;min-height:34px}
 .popup-close-btn{width:100%;min-height:46px;margin-top:10px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
 .popup-close-btn:active{background:rgba(255,255,255,.1)}
+
+/* VISTA: mapa base + etiquetas */
+.dd-sec{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:2px 0 6px}
+.dd-sec+.dd-sec,.layer-row+.dd-sec,.seg+.dd-sec{margin-top:10px;padding-top:8px;border-top:1px solid var(--border)}
+.seg{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.seg button{flex:1;background:transparent;border:0;color:var(--text);font-size:12px;font-weight:600;padding:6px 8px;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button.on{background:var(--orange);color:#fff}
+.tb-btn{height:38px;padding:0 12px;background:transparent;border:1px solid var(--border);color:var(--text);
+  font-size:12px;font-weight:700;border-radius:var(--radius);cursor:pointer;white-space:nowrap}
+.tb-btn:hover{border-color:var(--orange);color:var(--orange)}
+#searchbar #pv-btn{order:5}
+/* Marcadores legibles sobre mapa claro */
+body.base-claro #map .leaflet-marker-pane svg [stroke="#fff"]{stroke:#1b2733}
+body.base-claro #map .leaflet-marker-pane svg [fill="#FFD166"]{fill:#F2B705}
+body.base-claro .sect-label{color:#C62828;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff}
+body.base-claro .leaflet-control-attribution{background:rgba(255,255,255,.8)!important;color:#555!important}
+/* Etiquetas de los equipos */
+.eq-lbl-wrap{width:0!important;height:0!important;background:none;border:0;pointer-events:none}
+.eq-lbl{position:absolute;box-sizing:border-box;white-space:nowrap;overflow:hidden;
+  font:600 11px/13px -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;padding:1px 4px;border-radius:3px;
+  background:rgba(255,255,255,.93);color:#111;border:1px solid #6b7785;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.eq-lbl .s{color:#B3530F}
+.lbl-dark .eq-lbl{background:rgba(10,25,41,.88);color:#e8eef5;border-color:#E87D2B88;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+.lbl-dark .eq-lbl .s{color:#FFB070}
+
+/* PREVISUALIZACIÓN / IMPRESIÓN */
+#pv{position:fixed;inset:0;z-index:5000;background:#525b66;display:none;flex-direction:column}
+#pv.open{display:flex}
+#pv-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:#0a1929;border-bottom:2px solid var(--orange);color:var(--text)}
+#pv-bar h3{font-size:14px;margin-right:auto;white-space:nowrap}
+#pv-bar .grp{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+#pv-bar label.chk{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text);cursor:pointer;white-space:nowrap}
+#pv-bar label.chk input{accent-color:#E87D2B;width:15px;height:15px}
+#pv-bar .go{background:var(--orange);border-color:var(--orange);color:#fff}
+#pv-bar .go:hover{color:#fff;opacity:.9}
+#pv-msg{font-size:11px;color:#ffd7b5;width:100%;min-height:0}
+#pv-msg:empty{display:none}
+#pv-stage{flex:1;overflow:auto;padding:16px}
+#pv-scaler{margin:0 auto;position:relative}
+#pv-pages{transform-origin:0 0;position:absolute;top:0;left:0}
+.pv-page{background:#fff;color:#111;padding:8mm;box-sizing:content-box;box-shadow:0 4px 18px rgba(0,0,0,.45);margin-bottom:16px;
+  display:flex;flex-direction:column;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+.pv-land{width:281mm}.pv-port{width:194mm}
+#pv-page1.pv-land{height:193mm}#pv-page1.pv-port{height:280mm}
+.pv-head{display:flex;align-items:center;gap:4mm;border-bottom:2px solid #E87D2B;padding-bottom:2mm;margin-bottom:2mm;flex:none}
+.pv-head img{height:9mm}
+.pv-head .t{flex:1;min-width:0}
+.pv-head .t b{display:block;font-size:13pt;letter-spacing:.04em;color:#0a1929}
+.pv-head .t span{font-size:8.5pt;color:#444}
+.pv-head .m{font-size:8pt;color:#333;text-align:right;line-height:1.35;white-space:nowrap}
+#pv-map{flex:1;min-height:0;border:1px solid #9aa4ae;background:#eef0f2}
+#pv-map.dark-base{background:#1a1a1a}
+.pv-foot{display:flex;flex-wrap:wrap;align-items:center;gap:2mm 5mm;padding-top:2mm;font-size:8pt;color:#222;flex:none}
+.pv-foot .it{display:flex;align-items:center;gap:1.5mm;white-space:nowrap}
+.pv-foot .sep{width:1px;height:4mm;background:#bbb}
+.pv-halo{pointer-events:none}
+.pv-page.pv-list{overflow:visible;display:block}
+.pv-list h4{font-size:11pt;margin:0 0 3mm;color:#0a1929;border-bottom:2px solid #E87D2B;padding-bottom:1.5mm}
+.pv-list table{width:100%;border-collapse:collapse;font-size:8pt}
+.pv-list th{background:#0a1929;color:#fff;text-align:left;padding:1.2mm 1.5mm;font-weight:700}
+.pv-list td{padding:1mm 1.5mm;border-bottom:1px solid #d6dbe0}
+.pv-list tr:nth-child(even) td{background:#f4f6f8}
+.pv-list td.n{text-align:right;font-variant-numeric:tabular-nums}
+@media print{
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  body>*:not(#pv){display:none!important}
+  #pv{position:static!important;display:block!important;background:#fff!important}
+  #pv-bar{display:none!important}
+  #pv-stage{overflow:visible!important;padding:0!important}
+  #pv-scaler{width:auto!important;height:auto!important}
+  #pv-pages{position:static!important;transform:none!important}
+  .pv-page{padding:0!important;box-shadow:none!important;margin:0!important}
+  .pv-page+.pv-page{break-before:page;page-break-before:always}
+  .pv-list .pv-page,.pv-list{height:auto!important;overflow:visible!important}
+  .pv-list thead{display:table-header-group}
+  .pv-list tr{break-inside:avoid}
+  .leaflet-control-zoom,.leaflet-control-rotate{display:none!important}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
 </style>
+<link rel="preconnect" href="https://docs.google.com" crossorigin>
+<link rel="preconnect" href="https://a.basemaps.cartocdn.com">
+<link rel="preconnect" href="https://a.tile.openstreetmap.org">
 </head>
 <body>
 
@@ -546,7 +629,7 @@ body.trillada #trillBanner{display:flex}
   <!-- Derecha -->
   <div id="header-right">
     <div id="header-version">
-      <strong>Versión 1.2</strong>
+      <strong>Versión 1.3</strong>
       <span>Martin Cipriani</span>
       <span id="userTag"></span>
     </div>
@@ -611,6 +694,20 @@ body.trillada #trillBanner{display:flex}
   </label>
   </div>
 </div>
+  <div id="vistaPanel" class="dd collapsed">
+  <h4 onclick="ddToggle(this.parentElement)"><span>Vista</span><span class="arrow">▾</span></h4>
+  <div class="dd-body" style="min-width:240px">
+    <div class="dd-sec">Mapa base</div>
+    <div class="seg" id="baseSeg">
+      <button type="button" data-b="oscuro" onclick="setBase('oscuro')">Oscuro</button>
+      <button type="button" data-b="claro" onclick="setBase('claro')">Claro</button>
+      <button type="button" data-b="calles" onclick="setBase('calles')">Calles</button>
+    </div>
+    <div class="dd-sec">Etiquetas junto a los puntos</div>
+    <label class="layer-row"><input type="checkbox" id="lblSerie" style="color:var(--orange)" onchange="setLbl()"><span class="layer-label">Nº de serie</span></label>
+    <label class="layer-row"><input type="checkbox" id="lblUbic" style="color:var(--orange)" onchange="setLbl()"><span class="layer-label">Ubicación: Calle · Altura · Letra · Bis</span></label>
+  </div>
+</div>
   <div id="clasifPanel" class="dd collapsed">
   <h4 onclick="ddToggle(this.parentElement)"><span>Clasificación</span><span class="arrow">▾</span></h4>
   <div class="dd-body">
@@ -621,6 +718,7 @@ body.trillada #trillBanner{display:flex}
   </div>
   </div>
 </div>
+  <button id="pv-btn" class="tb-btn" onclick="abrirPreview()" title="Previsualizar el mapa para imprimir o guardar como PDF">🖨 Previsualizar</button>
   <button id="uploadBtn" onclick="document.getElementById('file-input').click()" title="Cargar archivo CSV/TXT">
     <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a1 1 0 0 1 1 1v5.586l1.293-1.293a1 1 0 1 1 1.414 1.414l-3 3a1 1 0 0 1-1.414 0l-3-3a1 1 0 1 1 1.414-1.414L7 7.586V2a1 1 0 0 1 1-1zm-5 11a1 1 0 0 0 0 2h10a1 1 0 0 0 0-2H3z"/></svg>
     Cargar archivo
@@ -649,6 +747,28 @@ body.trillada #trillBanner{display:flex}
   <div id="histWrap"></div>
 </div>
 
+<!-- PREVISUALIZACIÓN PARA IMPRIMIR / PDF -->
+<div id="pv">
+  <div id="pv-bar">
+    <h3>🖨 Previsualización</h3>
+    <div class="grp">Hoja A4
+      <div class="seg" id="pvOri"><button type="button" data-o="land" onclick="pvSet({ori:'land'})">Horizontal</button><button type="button" data-o="port" onclick="pvSet({ori:'port'})">Vertical</button></div>
+    </div>
+    <div class="grp">Mapa
+      <div class="seg" id="pvBase"><button type="button" data-b="claro" onclick="pvSet({base:'claro'})">Claro</button><button type="button" data-b="calles" onclick="pvSet({base:'calles'})">Calles</button><button type="button" data-b="oscuro" onclick="pvSet({base:'oscuro'})">Oscuro</button></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="pvSerie" onchange="pvLbl()">Nº de serie</label>
+    <label class="chk"><input type="checkbox" id="pvUbic" onchange="pvLbl()">Ubicación</label>
+    <label class="chk"><input type="checkbox" id="pvRadio" checked onchange="pvSet({})">Radio</label>
+    <label class="chk"><input type="checkbox" id="pvLista" onchange="pvSet({})">Listado</label>
+    <button class="tb-btn" type="button" onclick="pvFit()" title="Volver a centrar el mapa en los puntos">⌖ Centrar puntos</button>
+    <button class="tb-btn go" type="button" id="pvPrint" onclick="pvImprimir()">Imprimir / Guardar PDF</button>
+    <button class="tb-btn" type="button" onclick="cerrarPreview()">✕ Cerrar</button>
+    <div id="pv-msg"></div>
+  </div>
+  <div id="pv-stage"><div id="pv-scaler"><div id="pv-pages"></div></div></div>
+</div>
+
 <!-- iOS INSTALL BANNER -->
 <div id="iosBanner">
   <span class="ios-close" onclick="this.parentElement.style.display='none'">✕</span>
@@ -669,11 +789,11 @@ const CSV_URLS  = [
 ];
 const CITY_HINT   = 'Rosario, Santa Fe, Argentina';
 const NOMINATIM   = 'https://nominatim.openstreetmap.org/search';
-const CACHE_KEY   = 'autotrol_alumbrado_data_v3';
-const CACHE_TS    = 'autotrol_alumbrado_ts_v3';
-const CACHE_TTL   = 6 * 60 * 60 * 1000; // 6 horas
+const CACHE_KEY   = 'autotrol_alumbrado_data_v4';   // v4: incluye Letra y Bis
+const CACHE_TS    = 'autotrol_alumbrado_ts_v4';
+const CACHE_TTL   = 6 * 60 * 60 * 1000; // 6 horas: pasado ese tiempo se actualiza en segundo plano
 const SW_CACHE    = 'autotrol-alumbrado-data-v1'; // cache persistente de datos (el SW NO lo borra)
-const DATA_URL    = './alumbrado-data.json';
+const DATA_URL    = './alumbrado-data-v4.json';
 
 // Columnas fallback (0-indexed)
 const COL = { serie:0, tipo:1, clasif:2, calle:7, altura:8, gkX:12, gkY:13 };
@@ -742,14 +862,12 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('./alumbrado-s
 function initMap(){
   map = L.map('map',{center:[-32.883,-60.723],zoom:14,zoomControl:true,preferCanvas:true,rotate:true,bearing:0,touchRotate:false,rotateControl:false});
 
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-    attribution:'© OpenStreetMap',maxZoom:19
-  }).addTo(map);
-
-  setTimeout(()=>{
-    const tp=document.querySelector('#map .leaflet-tile-pane');
-    if(tp) tp.style.cssText='filter:invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.88) saturate(0.4)';
-  },100);
+  setBase(leerPref('base','oscuro'));
+  map.createPane('lblPane').style.zIndex=590;          // etiquetas por debajo de los puntos (600)
+  etqMain=Etiquetador(map,{max:700,opts:()=>({serie:document.getElementById('lblSerie').checked,ubic:document.getElementById('lblUbic').checked}),
+    onInfo:i=>{ if(i.excedido&&!etqAviso){etqAviso=true;toast(`Hay ${i.total} equipos en pantalla: acercá el mapa para ver las etiquetas`,4000);} if(!i.excedido) etqAviso=false; }});
+  document.getElementById('lblSerie').checked=leerPref('lblSerie','0')==='1';
+  document.getElementById('lblUbic').checked=leerPref('lblUbic','0')==='1';
 
   Object.keys(TIPO_COLOR).forEach(tipo=>{
     layers[tipo] = L.layerGroup().addTo(map);
@@ -763,11 +881,117 @@ function initMap(){
   initSectores();
 }
 
+// ── MAPA BASE (Oscuro / Claro / Calles) ──────────────────────────────────
+const OSM_URL='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+const BASES={
+  oscuro:{url:OSM_URL,dark:true, opt:{maxZoom:19,attribution:'© OpenStreetMap'}},
+  claro: {url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+          opt:{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}},
+  calles:{url:OSM_URL,opt:{maxZoom:19,attribution:'© OpenStreetMap'}}
+};
+const DARK_FILTER='invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.88) saturate(0.4)';
+let baseLayer=null, baseActual='oscuro';
+function leerPref(k,def){try{const v=localStorage.getItem('autotrol_alumbrado_'+k);return v==null?def:v;}catch(e){return def;}}
+function guardarPref(k,v){try{localStorage.setItem('autotrol_alumbrado_'+k,v);}catch(e){}}
+function crearBase(k){ const b=BASES[k]||BASES.oscuro; return L.tileLayer(b.url,b.opt); }
+function setBase(k){
+  if(!BASES[k]) k='oscuro';
+  baseActual=k; guardarPref('base',k);
+  if(baseLayer) map.removeLayer(baseLayer);
+  baseLayer=crearBase(k).addTo(map);
+  const tp=map.getPane('tilePane'); if(tp) tp.style.filter=BASES[k].dark?DARK_FILTER:'';
+  document.body.classList.toggle('base-claro',!BASES[k].dark);
+  map.getContainer().classList.toggle('lbl-dark',!!BASES[k].dark);
+  document.querySelectorAll('#baseSeg button').forEach(b=>b.classList.toggle('on',b.dataset.b===k));
+}
+
+// ── ETIQUETAS (Nº de serie / Ubicación) ───────────────────────────────────
+// Cada etiqueta prueba 8 posiciones alrededor del punto y toma la primera que no pisa
+// otra etiqueta ni otro punto. Si ninguna sirve, se oculta (al acercar el mapa vuelve a aparecer).
+let etqMain=null, etqAviso=false;
+function bisTxt(v){ v=String(v==null?'':v).trim(); if(!v||/^(n|no|0|false|falso|-)$/i.test(v)) return '';
+  if(/^(s|si|sí|x|1|true|verdadero|bis)$/i.test(v)) return 'Bis'; return v; }
+function textoUbic(d){ return [d.calle,d.altura,d.letra,bisTxt(d.bis)].filter(x=>x&&String(x).trim()).join(' '); }
+function setLbl(){
+  guardarPref('lblSerie',document.getElementById('lblSerie').checked?'1':'0');
+  guardarPref('lblUbic',document.getElementById('lblUbic').checked?'1':'0');
+  etqAviso=false; if(etqMain) etqMain.draw();
+}
+const _lblCtx=document.createElement('canvas').getContext('2d');
+_lblCtx.font="600 11px -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif";
+function Etiquetador(map,cfg){
+  const layer=L.layerGroup().addTo(map);
+  let items=[], raf=0, info={total:0,ocultas:0,excedido:false};
+  // agrupa los equipos que están en el mismo lugar (lámpara + columna, etc.)
+  function setItems(arr){
+    const g=new Map();
+    arr.forEach(d=>{
+      const k=d.lat.toFixed(6)+','+d.lon.toFixed(6);
+      let it=g.get(k); if(!it){ it={lat:d.lat,lon:d.lon,series:[],ubic:[]}; g.set(k,it); }
+      const s=String(d.serie||'').trim(); if(s&&!it.series.includes(s)) it.series.push(s);
+      const u=textoUbic(d); if(u&&!it.ubic.includes(u)) it.ubic.push(u);
+    });
+    items=[...g.values()]; draw();
+  }
+  function lineas(it,o){
+    const l=[];
+    if(o.serie&&it.series.length) l.push({t:'Nº '+(it.series.length>3?it.series.slice(0,3).join(' / ')+' +'+(it.series.length-3):it.series.join(' / ')),c:'s'});
+    if(o.ubic&&it.ubic.length) l.push({t:it.ubic[0]+(it.ubic.length>1?' (+'+(it.ubic.length-1)+')':''),c:''});
+    return l;
+  }
+  function draw(){ cancelAnimationFrame(raf); raf=requestAnimationFrame(_draw); }
+  function _draw(){
+    layer.clearLayers();
+    const o=cfg.opts(); info={total:0,ocultas:0,excedido:false};
+    if((!o.serie&&!o.ubic)||!items.length||!map._loaded){ cfg.onInfo&&cfg.onInfo(info); return; }
+    const sz=map.getSize(), pad=40, vis=[];
+    for(const it of items){
+      const p=map.latLngToContainerPoint([it.lat,it.lon]);
+      if(p.x<-pad||p.y<-pad||p.x>sz.x+pad||p.y>sz.y+pad) continue;
+      vis.push({it,p});
+    }
+    info.total=vis.length;
+    if(vis.length>cfg.max){ info.excedido=true; cfg.onInfo&&cfg.onInfo(info); return; }
+    // grilla para buscar choques rápido
+    const CS=64, grid=new Map();
+    const celdas=(r,f)=>{ for(let x=Math.floor(r[0]/CS);x<=Math.floor(r[2]/CS);x++) for(let y=Math.floor(r[1]/CS);y<=Math.floor(r[3]/CS);y++) f(x+'|'+y); };
+    const add=(r,own)=>celdas(r,k=>{ let a=grid.get(k); if(!a) grid.set(k,a=[]); a.push({r,own}); });
+    const choca=(r,own)=>{ let hit=false; celdas(r,k=>{ if(hit) return; const a=grid.get(k); if(a) for(const q of a){ if(q.own===own) continue;
+      if(r[0]<q.r[2]&&r[2]>q.r[0]&&r[1]<q.r[3]&&r[3]>q.r[1]){hit=true;break;} } }); return hit; };
+    const dot=cfg.dot||7;
+    vis.forEach((v,i)=>add([v.p.x-dot,v.p.y-dot,v.p.x+dot,v.p.y+dot],i));
+    vis.forEach((v,i)=>{
+      const ls=lineas(v.it,o); if(!ls.length) return;
+      const w=Math.ceil(Math.max(...ls.map(l=>_lblCtx.measureText(l.t).width)))+10, h=ls.length*13+4, g=dot+3;
+      const cand=[[g,-h/2],[-g-w,-h/2],[-w/2,-g-h],[-w/2,g],[g-3,-h-g+5],[g-3,g-5],[-w-g+3,-h-g+5],[-w-g+3,g-5]];
+      let ok=null;
+      for(const [dx,dy] of cand){ const r=[v.p.x+dx,v.p.y+dy,v.p.x+dx+w,v.p.y+dy+h];
+        if(cfg.dentro&&(r[0]<2||r[1]<2||r[2]>sz.x-2||r[3]>sz.y-2)) continue;
+        if(!choca(r,i)){ ok={dx,dy,r}; break; } }
+      if(!ok){ info.ocultas++; return; }
+      add(ok.r,-1-i);
+      const html=`<div class="eq-lbl" style="left:${ok.dx}px;top:${ok.dy}px;width:${w}px;height:${h}px">${ls.map(l=>`<div${l.c?` class="${l.c}"`:''}>${esc(l.t)}</div>`).join('')}</div>`;
+      L.marker([v.it.lat,v.it.lon],{pane:'lblPane',interactive:false,keyboard:false,
+        icon:L.divIcon({className:'eq-lbl-wrap',iconSize:[0,0],iconAnchor:[0,0],html})}).addTo(layer);
+    });
+    cfg.onInfo&&cfg.onInfo(info);
+  }
+  map.on('zoomend moveend resize',draw);
+  return {setItems,draw,info:()=>info,remove(){ map.off('zoomend moveend resize',draw); layer.remove(); }};
+}
+
 // ── CAPAS / TOGGLE ─────────────────────────────────────────────────────────
 function toggleCapa(cb){
   const tipo = cb.dataset.tipo;
   if(cb.checked) layers[tipo].addTo(map);
   else map.removeLayer(layers[tipo]);
+  renderResultado();
+}
+function tipoVisible(tk){ const cb=document.querySelector(`#layerPanel input[data-tipo="${tk}"]`); return !cb||cb.checked; }
+// Equipos del último resultado que se ven con los filtros actuales (Capas + Clasificación)
+function equiposVisibles(){
+  if(!ultimo) return [];
+  return ultimo.dentro.filter(d=>!clasifOculta.has(clasifName(d.clasif))&&tipoVisible(tipoKey(d.tipo)));
 }
 
 // ── CSV PARSER ─────────────────────────────────────────────────────────────
@@ -799,6 +1023,8 @@ function parseCSV(text){
     altura: fi('altura')>=0?fi('altura'):COL.altura,
     gkX:    fi('coordenada x')>=0?fi('coordenada x'):COL.gkX,
     gkY:    fi('coordenada y')>=0?fi('coordenada y'):COL.gkY,
+    letra:  fi('letra'),
+    bis:    fi('bis'),
   };
 
   const result=[];
@@ -817,58 +1043,124 @@ function parseCSV(text){
       clasif:(cols[idx.clasif]||'').replace(/"/g,''),
       calle: (cols[idx.calle] ||'').replace(/"/g,'').trim().toUpperCase(),
       altura:(cols[idx.altura]||'').replace(/"/g,'').trim(),
-      lat,lon
+      letra: idx.letra>=0?(cols[idx.letra]||'').replace(/"/g,'').trim().toUpperCase():'',
+      bis:   idx.bis>=0?(cols[idx.bis]||'').replace(/"/g,'').trim():'',
+      lat:+lat.toFixed(6),lon:+lon.toFixed(6)
     });
   }
   return result;
 }
 
 // ── PERSISTENCIA JSON EN CACHE API ─────────────────────────────────────────
+// La copia principal vive en la Cache API (no tiene el límite de 5 MB de localStorage).
+// localStorage queda como respaldo si el navegador no permite Cache API.
 async function guardarEnCache(arr){
-  try{
-    localStorage.setItem(CACHE_KEY, JSON.stringify(arr));
-    localStorage.setItem(CACHE_TS, Date.now().toString());
-  }catch(e){}
+  const ts=Date.now();
   try{
     const cache = await caches.open(SW_CACHE);
     const blob  = new Blob([JSON.stringify(arr)],{type:'application/json'});
-    const resp  = new Response(blob,{status:200,headers:{'Content-Type':'application/json','X-Cached-At':Date.now().toString()}});
-    await cache.put(DATA_URL, resp);
-  }catch(e){}
+    cache.delete('./alumbrado-data.json').catch(()=>{});          // copia de la versión anterior
+    await cache.put(DATA_URL, new Response(blob,{status:200,headers:{'Content-Type':'application/json','X-Cached-At':String(ts)}}));
+    try{ localStorage.removeItem(CACHE_KEY); }catch(e){}
+    try{ localStorage.setItem(CACHE_TS, String(ts)); }catch(e){}
+  }catch(e){
+    try{ localStorage.setItem(CACHE_KEY, JSON.stringify(arr)); localStorage.setItem(CACHE_TS, String(ts)); }catch(_){}
+  }
+  pedirAlmacenamientoPersistente();
 }
 
+// Devuelve {arr, ts} con la última copia guardada (sin importar su antigüedad) o null
 async function leerDeCache(){
-  try{
-    const ts=localStorage.getItem(CACHE_TS), raw=localStorage.getItem(CACHE_KEY);
-    if(ts && raw && (Date.now()-parseInt(ts))<CACHE_TTL){
-      const parsed=JSON.parse(raw);
-      if(parsed.length>0) return parsed;
-    }
-  }catch(e){}
   try{
     const cache=await caches.open(SW_CACHE);
     const resp=await cache.match(DATA_URL);
     if(resp){
-      const parsed=await resp.json();
-      if(parsed.length>0) return parsed;
+      const ts=parseInt(resp.headers.get('X-Cached-At')||localStorage.getItem(CACHE_TS)||'0');
+      const arr=await resp.json();
+      if(arr.length>0) return {arr,ts};
     }
+  }catch(e){}
+  try{
+    const raw=localStorage.getItem(CACHE_KEY);
+    if(raw){ const arr=JSON.parse(raw); if(arr.length>0) return {arr,ts:parseInt(localStorage.getItem(CACHE_TS)||'0')}; }
   }catch(e){}
   return null;
 }
+// Pide a Chrome que no borre los datos guardados aunque falte espacio
+function pedirAlmacenamientoPersistente(){
+  try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persisted().then(p=>{ if(!p) navigator.storage.persist(); }); }catch(e){}
+}
 
 // ── DATA LOADING ───────────────────────────────────────────────────────────
+// 1) Al abrir la página (incluso con la pantalla de login) se lee la copia guardada y, si no hay
+//    o tiene más de CACHE_TTL, se empieza a descargar la planilla en segundo plano.
+// 2) Al ingresar, los equipos se muestran al instante desde la copia; si había una descarga en curso,
+//    los datos nuevos reemplazan a los anteriores cuando terminan de llegar.
+let descargaEnCurso=null;          // promesa de la descarga de la planilla (una sola a la vez)
+let cacheInfo=null;                // {arr,ts} leído al iniciar
+let appLista=false;                // true después del login
+const precargaP=(async()=>{
+  cacheInfo=await leerDeCache();
+  if(!cacheInfo || (Date.now()-cacheInfo.ts)>CACHE_TTL) descargarPlanilla().catch(()=>{});
+  return cacheInfo;
+})();
+
+function descargarPlanilla(){
+  if(descargaEnCurso) return descargaEnCurso;
+  descargaEnCurso=(async()=>{
+    let ultimoErr=null;
+    for(const u of CSV_URLS){
+      try{
+        const ctrl=new AbortController();
+        const tid=setTimeout(()=>ctrl.abort(),60000);
+        const resp=await fetch(u,{signal:ctrl.signal,cache:'no-store'});
+        if(!resp.ok){clearTimeout(tid);throw new Error('HTTP '+resp.status);}
+        const text=await leerCSVconProgreso(resp);
+        clearTimeout(tid);
+        if(text.trim().startsWith('<')) throw new Error('La planilla no es pública');
+        const parsed=parseCSV(text);
+        if(parsed.length===0) throw new Error('Sin datos');
+        await guardarEnCache(parsed);
+        cacheInfo={arr:parsed,ts:Date.now()};
+        if(appLista) aplicarDatos(parsed,true);
+        return parsed;
+      }catch(e){ ultimoErr=e; }
+    }
+    throw ultimoErr||new Error('Sin conexión');
+  })();
+  descargaEnCurso.finally(()=>{ descargaEnCurso=null; });
+  return descargaEnCurso;
+}
+
+function aplicarDatos(arr,actualizacion){
+  const antes=datos.length;
+  datos=arr;
+  ocultarWelcome(); actualizarBadge();
+  if(actualizacion && antes) toast(`↻ Datos actualizados: ${datos.length.toLocaleString()} equipos`);
+}
+
 async function cargarDatos(){
-  const cached = await leerDeCache();
-  if(cached){
-    datos = cached;
-    ocultarWelcome();
-    actualizarBadge();
-    toast(`${datos.length.toLocaleString()} equipos cargados`);
-    return;
+  appLista=true;
+  const c=await precargaP;
+  if(c && !datos.length){
+    aplicarDatos(c.arr,false);
+    toast(`${datos.length.toLocaleString()} equipos listos`);
+    return;                                // si estaba vieja, la descarga ya corre en segundo plano
   }
-  // Primera vez (o sin datos guardados): descarga automática con anillo de progreso
-  mostrarWelcome();
-  intentarDescargaRed(true);
+  if(datos.length) return;
+  // Primera vez en este dispositivo: se espera la descarga mostrando el progreso
+  document.getElementById('loading').classList.add('big');
+  setLoading(true,'Cargando equipos de Google Sheets…');
+  try{
+    const arr=await descargarPlanilla();
+    if(!datos.length) aplicarDatos(arr,false);
+    toast(`✓ ${datos.length.toLocaleString()} equipos descargados y guardados en el dispositivo`);
+  }catch(e){
+    mostrarWelcome();
+    toast('No se pudo descargar automáticamente. Probá con el botón o cargá un archivo.',5000);
+  }finally{
+    setLoading(false); document.getElementById('loading').classList.remove('big');
+  }
 }
 
 async function leerCSVconProgreso(resp){
@@ -886,36 +1178,19 @@ async function leerCSVconProgreso(resp){
   return text+dec.decode();
 }
 
+// Botón "Intentar descargar de Google Sheets" de la tarjeta de bienvenida
 async function intentarDescargaRed(silent){
   const btn=document.getElementById('wc-net-btn');
-  if(!silent){btn.disabled=true;btn.innerHTML='<span class="wc-spinner"></span>Descargando…';}
+  if(btn){btn.disabled=true;btn.innerHTML='<span class="wc-spinner"></span>Descargando…';}
   document.getElementById('loading').classList.add('big');
   document.getElementById('loading-sub').textContent='';
   setLoading(true,'Cargando equipos de Google Sheets…');
   try{
-    for(let i=0;i<CSV_URLS.length;i++){
-      try{
-        const ctrl=new AbortController();
-        const tid=setTimeout(()=>ctrl.abort(),45000);
-        const resp=await fetch(CSV_URLS[i],{signal:ctrl.signal});
-        if(!resp.ok){clearTimeout(tid);throw new Error('HTTP '+resp.status);}
-        const text=await leerCSVconProgreso(resp);
-        clearTimeout(tid);
-        if(text.trim().startsWith('<!')) throw new Error('HTML response');
-        document.getElementById('loading-msg').textContent='Procesando datos…';
-        await new Promise(r=>setTimeout(r,30));   // deja pintar el anillo
-        const parsed=parseCSV(text);
-        if(parsed.length===0) throw new Error('Sin datos');
-        datos=parsed;
-        document.getElementById('loading-msg').textContent='Guardando en el dispositivo…';
-        await guardarEnCache(datos);
-        ocultarWelcome(); actualizarBadge();
-        toast(`✓ ${datos.length.toLocaleString()} equipos descargados y guardados`);
-        return;
-      }catch(e){}
-    }
-    if(!silent) toast('No se pudo conectar. Verificá que la planilla sea pública.',5000);
-    else toast('No se pudo descargar automáticamente. Probá con el botón o cargá un archivo.',5000);
+    const arr=await descargarPlanilla();
+    aplicarDatos(arr,false);
+    toast(`✓ ${datos.length.toLocaleString()} equipos descargados y guardados`);
+  }catch(e){
+    toast(silent?'No se pudo descargar automáticamente. Probá con el botón o cargá un archivo.':'No se pudo conectar. Verificá que la planilla sea pública.',5000);
   }finally{
     setLoading(false);
     document.getElementById('loading').classList.remove('big');
@@ -951,12 +1226,36 @@ function actualizarBadge(){
 }
 
 // ── GEOCODIFICACIÓN ────────────────────────────────────────────────────────
+// 1) Se busca la dirección en la propia planilla (instantáneo, sin internet).
+// 2) Si no está, se consulta Nominatim y el resultado queda guardado para la próxima vez.
+const GEO_KEY='autotrol_alumbrado_geo_v1';
+function geocodLocal(addr){
+  const m=normAc(addr.split(',')[0]).replace(/\s+/g,' ').match(/^(.*?)\s*(\d+)\s*([a-z])?\s*(bis)?$/);
+  if(!m||!m[1]) return null;
+  const calle=m[1].trim(), alt=parseInt(m[2]);
+  let mismas=datos.filter(d=>normAc(d.calle)===calle);
+  if(!mismas.length) mismas=datos.filter(d=>normAc(d.calle).startsWith(calle));
+  mismas=mismas.filter(d=>!isNaN(parseInt(d.altura)));
+  if(!mismas.length) return null;
+  // lado de la vereda: misma paridad primero
+  const par=mismas.filter(d=>parseInt(d.altura)%2===alt%2), base=par.length?par:mismas;
+  let best=null,bd=1e9;
+  for(const d of base){ const df=Math.abs(parseInt(d.altura)-alt); if(df<bd){bd=df;best=d;} }
+  if(!best||bd>150) return null;
+  return {lat:best.lat,lon:best.lon,local:true,ref:`${best.calle} ${best.altura}`,exacto:bd===0};
+}
 async function geocodificar(addr){
+  const loc=geocodLocal(addr); if(loc) return loc;
+  const key=normAc(addr);
+  let cache={}; try{cache=JSON.parse(localStorage.getItem(GEO_KEY)||'{}');}catch(e){}
+  if(cache[key]) return cache[key];
   const q=encodeURIComponent(`${addr}, ${CITY_HINT}`);
   const resp=await fetch(`${NOMINATIM}?q=${q}&format=json&limit=1`,{headers:{'Accept-Language':'es'}});
   const arr=await resp.json();
   if(!arr.length) throw new Error('No se encontró la dirección');
-  return {lat:parseFloat(arr[0].lat),lon:parseFloat(arr[0].lon)};
+  const r={lat:parseFloat(arr[0].lat),lon:parseFloat(arr[0].lon)};
+  try{ const ks=Object.keys(cache); if(ks.length>300) delete cache[ks[0]]; cache[key]=r; localStorage.setItem(GEO_KEY,JSON.stringify(cache)); }catch(e){}
+  return r;
 }
 
 function haversine(lat1,lon1,lat2,lon2){
@@ -1035,7 +1334,7 @@ function makePopup(d){
       <button class="copy-btn" onclick="copiarPopup(this)" title="Copiar datos al portapapeles" aria-label="Copiar datos">${COPY_SVG}</button></div>
     <span class="popup-tipo ${tk}">${esc(d.tipo)||'Sin tipo'}</span>
     <div class="popup-row"><b>Clasificación:</b> ${esc(clasifName(d.clasif))}</div>
-    <div class="popup-row"><b>Ubicación:</b> ${esc(d.calle)} ${esc(d.altura)}</div>
+    <div class="popup-row"><b>Ubicación:</b> ${esc(textoUbic(d))}</div>
     ${(()=>{const o=sectorDe(d.lat,d.lon);return o?`<div class="popup-sect"><b>Subzona ${esc(o.sz)}</b> · Sector ${o.s} · Zona ${o.z}</div>`:'<div class="popup-sect" style="opacity:.7">Fuera de los sectores</div>';})()}
     <div class="popup-row"><b>A:</b> ${Math.round(d.dist||0)} m del punto</div>
     <div class="popup-row"><b>Coord:</b> ${d.lat.toFixed(6)}, ${d.lon.toFixed(6)}</div>
@@ -1246,6 +1545,7 @@ function renderResultado(){
     }
     document.getElementById('count-badge').textContent=`${visibles.toLocaleString()} de ${ultimo.dentro.length.toLocaleString()} equipos`;
   }
+  if(etqMain) etqMain.setItems(equiposVisibles());
   Object.keys(contadores).forEach(k=>{
     const el=document.getElementById('cnt-'+k); if(el) el.textContent=contadores[k]||'';
   });
@@ -1254,7 +1554,7 @@ function renderResultado(){
 
 // Buscar por dirección (geocodifica y posiciona el punto)
 async function buscar(){
-  closeAc();
+  clearTimeout(acTimer); closeAc();
   const addr=document.getElementById('addr-input').value.trim();
   const radio=getRadio();
   if(!addr){toast('Ingresá una dirección o tocá "📍 Elegir punto"');return;}
@@ -1548,12 +1848,12 @@ function reportar(i,estado,btn){
   const d=ultimo&&ultimo.dentro[i]; if(!d) return;
   const sec=sectorDe(d.lat,d.lon);
   const reg={fecha:fechaLocal(new Date()),estado,movil:recorrida.movil,chofer:recorrida.chofer,usuario:(Auth.login_id||''),serie:d.serie,tipo:d.tipo||'',clasif:clasifName(d.clasif),
-    calle:d.calle||'',altura:d.altura||'',subzona:sec?sec.sz:'',sector:sec?sec.s:'',zona:sec?sec.z:'',
+    calle:d.calle||'',altura:d.altura||'',letra:d.letra||'',bis:bisTxt(d.bis),subzona:sec?sec.sz:'',sector:sec?sec.s:'',zona:sec?sec.z:'',
     lat:d.lat.toFixed(6),lon:d.lon.toFixed(6),dist:Math.round(d.dist||0),
     mi_lat:mePos?mePos.lat.toFixed(6):'',mi_lon:mePos?mePos.lon.toFixed(6):''};
   const h=leerHist(); h.push(reg); guardarHist(h);
   const txt=[`ESTADO: ${estado}`,`Fecha: ${reg.fecha}`,`Móvil: ${reg.movil}`,`Chofer: ${reg.chofer}`,`Nº ${reg.serie}`,`Tipo: ${reg.tipo}`,`Clasificación: ${reg.clasif}`,
-    `Ubicación: ${reg.calle} ${reg.altura}`.trim(),sec?`Subzona ${sec.sz} · Sector ${sec.s} · Zona ${sec.z}`:'Fuera de los sectores',
+    `Ubicación: ${textoUbic(d)}`.trim(),sec?`Subzona ${sec.sz} · Sector ${sec.s} · Zona ${sec.z}`:'Fuera de los sectores',
     `A: ${reg.dist} m del punto`,`Coord: ${reg.lat}, ${reg.lon}`].join('\n');
   const fin=()=>{if(btn){btn.classList.add('sent');setTimeout(()=>btn.classList.remove('sent'),1200);}toast(`✓ "${estado}" guardado y copiado (${h.length} en Historial)`);setTimeout(()=>map.closePopup(),350);};
   const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();fin();};
@@ -1575,7 +1875,7 @@ function borrarHistorial(){
 }
 function descargarHistorialCSV(){
   const h=leerHist(); if(!h.length){toast('El historial está vacío');return;}
-  const cols=[['fecha','Fecha'],['movil','Movil'],['chofer','Chofer'],['usuario','Usuario'],['estado','Estado'],['serie','Serie'],['tipo','Tipo'],['clasif','Clasificación'],['calle','Calle'],['altura','Altura'],['subzona','Subzona'],['sector','Sector'],['zona','Zona'],['lat','Latitud'],['lon','Longitud'],['dist','Distancia_m'],['mi_lat','Mi_latitud'],['mi_lon','Mi_longitud']];
+  const cols=[['fecha','Fecha'],['movil','Movil'],['chofer','Chofer'],['usuario','Usuario'],['estado','Estado'],['serie','Serie'],['tipo','Tipo'],['clasif','Clasificación'],['calle','Calle'],['altura','Altura'],['letra','Letra'],['bis','Bis'],['subzona','Subzona'],['sector','Sector'],['zona','Zona'],['lat','Latitud'],['lon','Longitud'],['dist','Distancia_m'],['mi_lat','Mi_latitud'],['mi_lon','Mi_longitud']];
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const csv='\uFEFF'+[cols.map(c=>q(c[1])).join(';')].concat(h.map(r=>cols.map(c=>q(r[c[0]])).join(';'))).join('\r\n');
   const a=document.createElement('a');
@@ -1645,6 +1945,139 @@ document.getElementById('radius-input').addEventListener('input',()=>{
   },500);
 });
 
+
+// ── PREVISUALIZAR / IMPRIMIR / PDF ────────────────────────────────────────
+// Arma una hoja A4 real (en mm) con encabezado, mapa centrado en los equipos destacados y leyenda.
+// En pantalla la hoja se muestra reducida; al imprimir sale a tamaño real. Para PDF: elegir
+// "Guardar como PDF" en el diálogo de impresión de Chrome.
+const PV={map:null,base:null,etq:null,ori:'land',baseK:'claro',tilesOk:true,pts:[]};
+function abrirPreview(){
+  if(!ultimo){ toast('Primero buscá equipos (dirección, clic en el mapa o mi ubicación)',4000); return; }
+  const pts=equiposVisibles();
+  if(!pts.length){ toast('No hay equipos visibles con los filtros actuales',4000); return; }
+  document.querySelectorAll('#searchbar .dd').forEach(d=>d.classList.add('collapsed'));
+  PV.pts=pts;
+  PV.ori=leerPref('pvOri','land'); PV.baseK=leerPref('pvBase','claro');
+  document.getElementById('pvSerie').checked=document.getElementById('lblSerie').checked;
+  document.getElementById('pvUbic').checked=document.getElementById('lblUbic').checked;
+  document.getElementById('pv').classList.add('open');
+  pvRender(true);
+}
+function cerrarPreview(){
+  document.getElementById('pv').classList.remove('open');
+  pvDestroy(); document.getElementById('pv-pages').innerHTML='';
+}
+function pvDestroy(){ if(PV.etq){PV.etq.remove();PV.etq=null;} if(PV.map){PV.map.remove();PV.map=null;} }
+function pvSet(o){
+  if(o.ori){ PV.ori=o.ori; guardarPref('pvOri',o.ori); }
+  if(o.base){ PV.baseK=o.base; guardarPref('pvBase',o.base); }
+  const keep=PV.map&&!o.ori?{c:PV.map.getCenter(),z:PV.map.getZoom()}:null;   // mantener el encuadre salvo al girar la hoja
+  pvRender(!keep,keep);
+}
+function pvLbl(){ if(PV.etq) PV.etq.draw(); }
+function pvFit(){
+  if(!PV.map) return;
+  const b=L.latLngBounds(PV.pts.map(d=>[d.lat,d.lon]));
+  if(document.getElementById('pvRadio').checked&&PV.pts.length<2) b.extend(L.latLng(ultimo.lat,ultimo.lon));
+  if(b.getNorthEast().equals(b.getSouthWest())) PV.map.setView(b.getCenter(),18);
+  else PV.map.fitBounds(b,{padding:[34,34],maxZoom:19});
+}
+function pvMsg(t){ document.getElementById('pv-msg').textContent=t||''; }
+function pvRender(fit,keep){
+  pvDestroy();
+  const pts=PV.pts, ori=PV.ori, land=ori==='land';
+  document.querySelectorAll('#pvOri button').forEach(b=>b.classList.toggle('on',b.dataset.o===ori));
+  document.querySelectorAll('#pvBase button').forEach(b=>b.classList.toggle('on',b.dataset.b===PV.baseK));
+  const nw=new Date(), p2=n=>String(n).padStart(2,'0');
+  const fecha=`${p2(nw.getDate())}/${p2(nw.getMonth()+1)}/${nw.getFullYear()} ${p2(nw.getHours())}:${p2(nw.getMinutes())}`;
+  // conteos por tipo y clasificación
+  const cT={}, cC={}, subz=new Set();
+  pts.forEach(d=>{ const tk=tipoKey(d.tipo); cT[tk]=(cT[tk]||0)+1; const cn=clasifName(d.clasif); cC[cn]=(cC[cn]||0)+1;
+    const o=sectorDe(d.lat,d.lon); if(o) subz.add(o.sz); });
+  const TL={lampara:'Lámpara',columna:'Columna',tablero:'Tablero',transversal:'Transversal',other:'Otro'};
+  const leyT=Object.keys(TL).filter(k=>cT[k]).map(k=>`<span class="it"><span style="display:inline-block;width:3.2mm;height:3.2mm;border-radius:50%;background:${TIPO_COLOR[k]};border:1px solid #333"></span>${TL[k]}: <b>${cT[k]}</b></span>`).join('');
+  const leyC=Object.keys(cC).sort((a,b)=>a.localeCompare(b,'es')).map(n=>`<span class="it">${shapeSVG(clasifShape[n]||'circle','#8a96a3',12)}${esc(n)}: <b>${cC[n]}</b></span>`).join('');
+  const logo=document.getElementById('header-logo').src;
+  const lbl=String(ultimo.label||'').replace(/"/g,'');
+  const usuario=Auth.user?`<br>Usuario: ${esc(Auth.user)}`:'';
+  let html=`<div class="pv-page pv-${ori}" id="pv-page1">
+    <div class="pv-head"><img src="${logo}" alt="AUTOTROL">
+      <div class="t"><b>ALUMBRADO ROSARIO · Equipamiento</b>
+        <span>Búsqueda: ${esc(lbl)} · Radio ${ultimo.radio} m${subz.size?` · Subzona${subz.size>1?'s':''} ${esc([...subz].sort().join(', '))}`:''}</span></div>
+      <div class="m"><b>${pts.length.toLocaleString()} equipo${pts.length===1?'':'s'}</b><br>${fecha}${usuario}</div></div>
+    <div id="pv-map"></div>
+    <div class="pv-foot">${leyT}${leyC?'<span class="sep"></span>'+leyC:''}</div>
+  </div>`;
+  if(document.getElementById('pvLista').checked){
+    const filas=pts.map((d,i)=>{ const o=sectorDe(d.lat,d.lon);
+      return `<tr><td class="n">${i+1}</td><td>${esc(d.serie)}</td><td>${esc(d.tipo)}</td><td>${esc(clasifName(d.clasif))}</td><td>${esc(d.calle)}</td><td class="n">${esc(d.altura)}</td><td>${esc(d.letra||'')}</td><td>${esc(bisTxt(d.bis))}</td><td>${o?esc(o.sz):''}</td><td class="n">${Math.round(d.dist||0)}</td></tr>`; }).join('');
+    html+=`<div class="pv-page pv-list pv-${ori}"><h4>Listado de equipos · ${esc(lbl)} · Radio ${ultimo.radio} m · ${fecha}</h4>
+      <table><thead><tr><th>#</th><th>Nº de serie</th><th>Tipo</th><th>Clasificación</th><th>Calle</th><th>Altura</th><th>Letra</th><th>Bis</th><th>Subzona</th><th>Dist. (m)</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+  }
+  document.getElementById('pv-pages').innerHTML=html;
+  let st=document.getElementById('pvPageCss'); if(!st){ st=document.createElement('style'); st.id='pvPageCss'; document.head.appendChild(st); }
+  st.textContent=`@page{size:A4 ${land?'landscape':'portrait'};margin:8mm}`;
+  pvEscalar();
+  // mapa
+  const m=L.map('pv-map',{zoomControl:true,attributionControl:true,zoomSnap:0.25,zoomDelta:0.5,rotate:false,rotateControl:false,fadeAnimation:false});
+  PV.map=m;
+  const b=BASES[PV.baseK]||BASES.claro;
+  PV.tilesOk=false;
+  PV.base=crearBase(PV.baseK).addTo(m);
+  PV.base.on('loading',()=>{PV.tilesOk=false;}); PV.base.on('load',()=>{PV.tilesOk=true;});
+  m.getPane('tilePane').style.filter=b.dark?DARK_FILTER:'';
+  m.getContainer().classList.toggle('dark-base',!!b.dark);
+  m.getContainer().classList.toggle('lbl-dark',!!b.dark);
+  if(document.querySelector('#lr-sectores input').checked) SECTORES.forEach(o=>o.p.forEach(poly=>L.polygon(poly,{color:'#E53935',weight:1.2,opacity:.8,fill:false,dashArray:'5 4',interactive:false}).addTo(m)));
+  if(document.getElementById('pvRadio').checked){
+    L.circle([ultimo.lat,ultimo.lon],{radius:ultimo.radio,color:'#E87D2B',weight:1.6,dashArray:'6 5',fillColor:'#E87D2B',fillOpacity:.04,interactive:false}).addTo(m);
+    L.circleMarker([ultimo.lat,ultimo.lon],{radius:4,color:'#fff',weight:2,fillColor:'#E87D2B',fillOpacity:1,interactive:false}).addTo(m);
+  }
+  m.createPane('lblPane').style.zIndex=590;
+  // puntos destacados: halo + figura más grande con borde oscuro
+  const stroke=b.dark?'#fff':'#111';
+  pts.forEach(d=>{
+    const col=TIPO_COLOR[tipoKey(d.tipo)];
+    L.circleMarker([d.lat,d.lon],{radius:12,stroke:false,fillColor:col,fillOpacity:.35,interactive:false,className:'pv-halo'}).addTo(m);
+    const svg=shapeSVG(shapeOf(d.clasif),col==='#FFD166'&&!b.dark?'#F2B705':col,20).replace('stroke="#fff"',`stroke="${stroke}"`);
+    L.marker([d.lat,d.lon],{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:svg,iconSize:[20,20],iconAnchor:[10,10]})}).addTo(m);
+  });
+  PV.etq=Etiquetador(m,{max:1500,dot:10,dentro:true,opts:()=>({serie:document.getElementById('pvSerie').checked,ubic:document.getElementById('pvUbic').checked}),
+    onInfo:i=>{ pvMsg(i.excedido?`Hay ${i.total} equipos en la hoja: acercá el mapa para mostrar las etiquetas.`:
+      i.ocultas?`${i.ocultas} etiqueta${i.ocultas>1?'s':''} no entra${i.ocultas>1?'n':''} sin superponerse: acercá el mapa o usá la hoja en otra orientación.`:''); }});
+  PV.etq.setItems(pts);
+  m.invalidateSize();
+  if(keep) m.setView(keep.c,keep.z,{animate:false}); else pvFit();
+}
+// La hoja se dibuja a tamaño real (mm) y se reduce para que entre en la pantalla
+function pvEscalar(){
+  const pages=document.getElementById('pv-pages'), scaler=document.getElementById('pv-scaler'), stage=document.getElementById('pv-stage');
+  if(!pages.firstElementChild) return;
+  pages.style.transform='none';
+  const w=pages.scrollWidth, h=pages.scrollHeight;
+  const avail=stage.clientWidth-32, availH=stage.clientHeight-32;
+  let k=Math.min(1,avail/w);
+  const h1=document.getElementById('pv-page1').offsetHeight;
+  if(h1*k>availH) k=Math.max(Math.min(k,availH/h1),0.25);   // la primera hoja entera a la vista
+  pages.style.transform=`scale(${k})`;
+  scaler.style.width=Math.ceil(w*k)+'px'; scaler.style.height=Math.ceil(h*k)+'px';
+}
+window.addEventListener('resize',()=>{ if(document.getElementById('pv').classList.contains('open')) pvEscalar(); });
+async function pvImprimir(){
+  if(!PV.map) return;
+  const btn=document.getElementById('pvPrint'), old=btn.textContent;
+  if(!PV.tilesOk){
+    btn.disabled=true; btn.textContent='Esperando el mapa…';
+    await new Promise(ok=>{ const t=setTimeout(ok,10000); PV.base.once('load',()=>{clearTimeout(t);ok();}); });
+    btn.disabled=false; btn.textContent=old;
+  }
+  const nw=new Date(), p2=n=>String(n).padStart(2,'0');
+  const t0=document.title;
+  document.title=`Mapa equipamiento ${String(ultimo.label||'').replace(/["\/\\:*?<>|]/g,'').trim()} ${nw.getFullYear()}-${p2(nw.getMonth()+1)}-${p2(nw.getDate())}`;
+  window.addEventListener('afterprint',()=>{ document.title=t0; },{once:true});
+  setTimeout(()=>window.print(),80);
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('pv').classList.contains('open')) cerrarPreview(); });
 
 // ── HELPERS ───────────────────────────────────────────────────────────────
 function setLoading(show,msg){

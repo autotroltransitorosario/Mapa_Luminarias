@@ -1,5 +1,5 @@
-// AUTOTROL · Equipamiento Alumbrado — Service Worker v5
-const VERSION    = 'autotrol-alumbrado-shell-v5';   // app shell (se renueva en cada versión)
+// AUTOTROL · Equipamiento Alumbrado — Service Worker v6
+const VERSION    = 'autotrol-alumbrado-shell-v6';   // app shell (se renueva en cada versión)
 const DATA_CACHE = 'autotrol-alumbrado-data-v1';    // JSON de datos: PERSISTENTE, no se borra al activar
 const SHELL_URLS = [
   './', './index.html',
@@ -35,13 +35,14 @@ self.addEventListener('fetch', e => {
   // No cachear APIs/tiles externos
   if (url.includes('nominatim') ||
       url.includes('tile.openstreetmap') ||
+      url.includes('basemaps.cartocdn') ||
       url.includes('googleapis') ||
       url.includes('script.google')) return;
 
-  // alumbrado-data.json: lo escribe la app (Cache API) tras parsear el CSV
-  if (url.includes('alumbrado-data.json')) {
+  // alumbrado-data*.json: lo escribe la app (Cache API) tras parsear el CSV
+  if (url.includes('alumbrado-data')) {
     e.respondWith(
-      caches.open(DATA_CACHE).then(c => c.match(e.request.url.split('?')[0])).then(cached =>
+      caches.open(DATA_CACHE).then(c => c.match(e.request.url)).then(cached =>
         cached || new Response('[]', {status:200, headers:{'Content-Type':'application/json'}})
       )
     );
