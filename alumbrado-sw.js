@@ -1,5 +1,5 @@
-// AUTOTROL · Equipamiento Alumbrado — Service Worker v6
-const VERSION    = 'autotrol-alumbrado-shell-v6';   // app shell (se renueva en cada versión)
+// AUTOTROL · Equipamiento Alumbrado — Service Worker v7
+const VERSION    = 'autotrol-alumbrado-shell-v7';   // app shell (se renueva en cada versión)
 const DATA_CACHE = 'autotrol-alumbrado-data-v1';    // JSON de datos: PERSISTENTE, no se borra al activar
 const SHELL_URLS = [
   './', './index.html',

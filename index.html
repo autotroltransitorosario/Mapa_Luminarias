@@ -510,6 +510,27 @@ body.trillada #selBar{display:none}
 @media(max-width:500px){#selBar{bottom:76px}}
 #pvSelWrap{display:none}#pvSelWrap.on{display:flex}
 
+/* MENÚ CONTEXTUAL + ASIGNACIÓN TABLERO/CIRCUITO (Admin) */
+#ctxMenu{position:fixed;z-index:7000;min-width:250px;background:#16222f;border:1px solid var(--border);border-radius:8px;padding:4px;
+  box-shadow:0 8px 28px rgba(0,0,0,.6);display:none;font-size:13px}
+#ctxMenu.on{display:block}
+#ctxMenu .hd{padding:6px 10px 5px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--border);margin-bottom:3px}
+#ctxMenu button{display:flex;width:100%;align-items:center;gap:8px;text-align:left;background:transparent;border:0;color:var(--text);padding:8px 10px;border-radius:5px;cursor:pointer;font-size:13px}
+#ctxMenu button:hover{background:rgba(232,125,43,.18)}
+#ctxMenu button:disabled{opacity:.4;cursor:default;background:transparent}
+#asigGate .gate-card{max-width:420px}
+.asig-row{display:flex;gap:10px}.asig-row>div{flex:1}
+.asig-info{font-size:12px;color:var(--muted);margin:4px 0 0;line-height:1.5}
+.asig-warn{margin-top:12px;padding:10px 12px;border-radius:8px;background:rgba(232,125,43,.12);border:1px solid rgba(232,125,43,.6);font-size:12.5px;line-height:1.5;display:none}
+.asig-warn.on{display:block}
+.asig-warn ul{margin:6px 0 0 16px;max-height:120px;overflow:auto;color:var(--muted)}
+.asig-btns{display:flex;gap:8px;flex-wrap:wrap}.asig-btns .gate-btn{flex:1;min-width:120px;font-size:14px}
+.popup-asig{margin-top:6px;padding:5px 8px;border-radius:5px;background:rgba(47,111,222,.15);border:1px solid rgba(76,127,232,.55);font-size:12px}
+.popup-asig small{color:var(--muted)}
+#asigTools{display:none}#asigTools.on{display:block}
+#asigTools .tb-btn{height:30px;font-size:11px;padding:0 8px;margin-top:6px;width:100%}
+.eq-lbl .tc{color:#1d4fb8}.lbl-dark .eq-lbl .tc{color:#8db4ff}
+
 /* PREVISUALIZACIÓN / IMPRESIÓN */
 #pv{position:fixed;inset:0;z-index:5000;background:#525b66;display:none;flex-direction:column}
 #pv.open{display:flex}
@@ -542,12 +563,27 @@ body.trillada #selBar{display:none}
 .pv-foot .sep{width:1px;height:4mm;background:#bbb}
 .pv-halo{pointer-events:none}
 .pv-page.pv-list{overflow:visible;display:block}
-.pv-list h4{font-size:11pt;margin:0 0 3mm;color:#0a1929;border-bottom:2px solid #E87D2B;padding-bottom:1.5mm}
-.pv-list table{width:100%;border-collapse:collapse;font-size:8pt}
-.pv-list th{background:#0a1929;color:#fff;text-align:left;padding:1.2mm 1.5mm;font-weight:700}
-.pv-list td{padding:1mm 1.5mm;border-bottom:1px solid #d6dbe0}
+.ot-head{display:flex;align-items:flex-start;gap:5mm;border-bottom:2px solid #E87D2B;padding-bottom:2.5mm;margin-bottom:3mm}
+.ot-head img{height:11mm;flex:none}
+.ot-head .ot-t{flex:1;min-width:0}
+.ot-head .ot-t b{display:block;font-size:13pt;color:#0a1929;letter-spacing:.03em}
+.ot-head .ot-t span{font-size:8.5pt;color:#444}
+.ot-grid{display:grid;grid-template-columns:auto 1fr;gap:1.6mm 3mm;font-size:9pt;margin-top:2mm;max-width:150mm}
+.ot-grid dt{font-weight:700;color:#0a1929;white-space:nowrap}
+.ot-grid dd{margin:0;border-bottom:1px solid #777;min-height:4.6mm;padding:0 1mm}
+.ot-meta{font-size:8.5pt;text-align:right;line-height:1.45;white-space:nowrap;color:#222}
+.pv-list table{width:100%;border-collapse:collapse;font-size:8pt;table-layout:fixed}
+.pv-list th{background:#0a1929;color:#fff;text-align:left;padding:1.2mm 1.5mm;font-weight:700;overflow:hidden}
+.pv-list td{padding:0 1.5mm;border:1px solid #b9c1c9;height:10mm;overflow:hidden;line-height:1.2;word-break:break-word}
+.pv-port .pv-list td,.pv-list.pv-port td{height:12mm}
 .pv-list tr:nth-child(even) td{background:#f4f6f8}
+.pv-list tr:nth-child(even) td.obs{background:#fff}
 .pv-list td.n{text-align:right;font-variant-numeric:tabular-nums}
+.pv-list td.obs{background:#fff;background-image:linear-gradient(transparent calc(50% - .5px),#d0d5da calc(50% - .5px),#d0d5da calc(50% + .5px),transparent calc(50% + .5px))}
+#pv-bar input.txt{height:32px;border-radius:6px;border:1px solid var(--border);background:#0f1923;color:var(--text);padding:0 8px;font-size:12px;width:150px}
+#pv-bar input.txt:focus{outline:2px solid var(--orange);border-color:var(--orange)}
+#pvOtWrap{display:none;gap:6px;align-items:center}
+#pvOtWrap.on{display:flex}
 @media print{
   html,body{height:auto!important;overflow:visible!important;background:#fff!important}
   body>*:not(#pv){display:none!important}
@@ -647,7 +683,7 @@ body.trillada #selBar{display:none}
   <!-- Derecha -->
   <div id="header-right">
     <div id="header-version">
-      <strong>Versión 1.3</strong>
+      <strong>Versión 1.4</strong>
       <span>Martin Cipriani</span>
       <span id="userTag"></span>
     </div>
@@ -724,6 +760,14 @@ body.trillada #selBar{display:none}
     <div class="dd-sec">Etiquetas junto a los puntos</div>
     <label class="layer-row"><input type="checkbox" id="lblSerie" style="color:var(--orange)" onchange="setLbl()"><span class="layer-label">Nº de serie</span></label>
     <label class="layer-row"><input type="checkbox" id="lblUbic" style="color:var(--orange)" onchange="setLbl()"><span class="layer-label">Ubicación: Calle · Altura · Letra · Bis</span></label>
+    <label class="layer-row"><input type="checkbox" id="lblTC" style="color:var(--orange)" onchange="setLbl()"><span class="layer-label">Tablero · Circuito</span></label>
+    <div id="asigTools">
+      <div class="dd-sec">Tablero y circuito (Admin)</div>
+      <div class="asig-info" id="asigCount">Sin asignaciones nuevas.</div>
+      <div class="asig-info">Seleccioná luminarias con Shift y usá el botón derecho del mouse.</div>
+      <button type="button" class="tb-btn" onclick="exportarCSVCompleto()">⬇ CSV completo con tablero y circuito</button>
+      <button type="button" class="tb-btn" onclick="exportarAsignaciones()">⬇ CSV solo de asignaciones</button>
+    </div>
   </div>
 </div>
   <div id="clasifPanel" class="dd collapsed">
@@ -754,6 +798,24 @@ body.trillada #selBar{display:none}
 <button id="locBtn" onclick="miUbicacion()" title="Mostrar mi ubicación"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button>
 
 <div id="trillBanner"><span id="trillTxt">RECORRIDA ACTIVA · ubicación en tiempo real · radio 200 m</span><button onclick="toggleTrillada()">✕ Terminar</button></div>
+<div id="ctxMenu" role="menu"></div>
+<div id="asigGate" class="gate hidden" style="z-index:6500;background:rgba(0,0,0,.72)">
+  <form class="gate-card" onsubmit="return asigGuardar(event)">
+    <h2>Asignar tablero y circuito</h2>
+    <p id="asigSub"></p>
+    <div class="asig-row">
+      <div><label for="asigTab">Nº de tablero</label><input id="asigTab" autocomplete="off" maxlength="20"></div>
+      <div><label for="asigCir">Circuito</label><input id="asigCir" autocomplete="off" maxlength="20"></div>
+    </div>
+    <div class="asig-info">Dejá un campo vacío para no modificarlo.</div>
+    <div class="gate-err" id="asigErr"></div>
+    <div class="asig-warn" id="asigWarn"></div>
+    <div class="asig-btns" id="asigBtns">
+      <button class="gate-btn" type="submit">Guardar</button>
+      <button class="gate-btn sec" type="button" onclick="asigCerrar()">Cancelar</button>
+    </div>
+  </form>
+</div>
 <div id="selBar"><span id="selTxt"></span><button class="go" onclick="abrirPreview()">🖨 Previsualizar selección</button><button onclick="limpiarSel()">✕ Limpiar</button></div>
 <button id="histTab" onclick="abrirHistorial()">📋 Historial <span class="n" id="histN">0</span></button>
 <div id="histPanel">
@@ -781,6 +843,7 @@ body.trillada #selBar{display:none}
     <label class="chk" id="pvSelWrap"><input type="checkbox" id="pvSoloSel" checked onchange="pvPuntos();pvRender(true)"><span id="pvSelTxt">Solo selección</span></label>
     <label class="chk"><input type="checkbox" id="pvRadio" checked onchange="pvSet({})">Radio</label>
     <label class="chk"><input type="checkbox" id="pvLista" onchange="pvSet({})">Listado</label>
+    <span id="pvOtWrap"><input class="txt" id="pvTarea" placeholder="Tipo de tarea" maxlength="80" oninput="pvOt()"><input class="txt" id="pvTecnico" placeholder="Técnico asignado" maxlength="60" oninput="pvOt()"></span>
     <button class="tb-btn" type="button" onclick="pvFit()" title="Volver a centrar el mapa en los puntos">⌖ Centrar puntos</button>
     <button class="tb-btn go" type="button" id="pvPrint" onclick="pvImprimir()">Imprimir / Guardar PDF</button>
     <button class="tb-btn" type="button" onclick="cerrarPreview()">✕ Cerrar</button>
@@ -809,11 +872,11 @@ const CSV_URLS  = [
 ];
 const CITY_HINT   = 'Rosario, Santa Fe, Argentina';
 const NOMINATIM   = 'https://nominatim.openstreetmap.org/search';
-const CACHE_KEY   = 'autotrol_alumbrado_data_v4';   // v4: incluye Letra y Bis
-const CACHE_TS    = 'autotrol_alumbrado_ts_v4';
+const CACHE_KEY   = 'autotrol_alumbrado_data_v5';   // v5: Letra, Bis, ID, Tablero, Circuito
+const CACHE_TS    = 'autotrol_alumbrado_ts_v5';
 const CACHE_TTL   = 6 * 60 * 60 * 1000; // 6 horas: pasado ese tiempo se actualiza en segundo plano
 const SW_CACHE    = 'autotrol-alumbrado-data-v1'; // cache persistente de datos (el SW NO lo borra)
-const DATA_URL    = './alumbrado-data-v4.json';
+const DATA_URL    = './alumbrado-data-v5.json';
 
 // Columnas fallback (0-indexed)
 const COL = { serie:0, tipo:1, clasif:2, calle:7, altura:8, gkX:12, gkY:13 };
@@ -884,10 +947,11 @@ function initMap(){
 
   setBase(leerPref('base','oscuro'));
   map.createPane('lblPane').style.zIndex=590;          // etiquetas por debajo de los puntos (600)
-  etqMain=Etiquetador(map,{max:700,opts:()=>({serie:document.getElementById('lblSerie').checked,ubic:document.getElementById('lblUbic').checked}),
+  etqMain=Etiquetador(map,{max:700,opts:()=>({serie:document.getElementById('lblSerie').checked,ubic:document.getElementById('lblUbic').checked,tc:document.getElementById('lblTC').checked}),
     onInfo:i=>{ if(i.excedido&&!etqAviso){etqAviso=true;toast(`Hay ${i.total} equipos en pantalla: acercá el mapa para ver las etiquetas`,4000);} if(!i.excedido) etqAviso=false; }});
   document.getElementById('lblSerie').checked=leerPref('lblSerie','0')==='1';
   document.getElementById('lblUbic').checked=leerPref('lblUbic','0')==='1';
+  document.getElementById('lblTC').checked=leerPref('lblTC','0')==='1';
 
   Object.keys(TIPO_COLOR).forEach(tipo=>{
     layers[tipo] = L.layerGroup().addTo(map);
@@ -900,6 +964,8 @@ function initMap(){
   actualizarHistN();
   initSectores();
   initSeleccionCaja();
+  map.on('contextmenu',e=>abrirCtx(e,null));
+  map.on('movestart zoomstart',cerrarCtx);
 }
 
 // ── MAPA BASE (Oscuro / Claro / Calles) ──────────────────────────────────
@@ -935,6 +1001,7 @@ function textoUbic(d){ return [d.calle,d.altura,d.letra,bisTxt(d.bis)].filter(x=
 function setLbl(){
   guardarPref('lblSerie',document.getElementById('lblSerie').checked?'1':'0');
   guardarPref('lblUbic',document.getElementById('lblUbic').checked?'1':'0');
+  guardarPref('lblTC',document.getElementById('lblTC').checked?'1':'0');
   etqAviso=false; if(etqMain) etqMain.draw();
 }
 const _lblCtx=document.createElement('canvas').getContext('2d');
@@ -947,7 +1014,8 @@ function Etiquetador(map,cfg){
     const g=new Map();
     arr.forEach(d=>{
       const k=d.lat.toFixed(6)+','+d.lon.toFixed(6);
-      let it=g.get(k); if(!it){ it={lat:d.lat,lon:d.lon,series:[],ubic:[]}; g.set(k,it); }
+      let it=g.get(k); if(!it){ it={lat:d.lat,lon:d.lon,series:[],ubic:[],tc:[]}; g.set(k,it); }
+      const a=asigDe(d); if(a.tab||a.cir){ const t=`T ${a.tab||'–'} · C ${a.cir||'–'}`; if(!it.tc.includes(t)) it.tc.push(t); }
       const s=String(d.serie||'').trim(); if(s&&!it.series.includes(s)) it.series.push(s);
       const u=textoUbic(d); if(u&&!it.ubic.includes(u)) it.ubic.push(u);
     });
@@ -957,13 +1025,14 @@ function Etiquetador(map,cfg){
     const l=[];
     if(o.serie&&it.series.length) l.push({t:'Nº '+(it.series.length>3?it.series.slice(0,3).join(' / ')+' +'+(it.series.length-3):it.series.join(' / ')),c:'s'});
     if(o.ubic&&it.ubic.length) l.push({t:it.ubic[0]+(it.ubic.length>1?' (+'+(it.ubic.length-1)+')':''),c:''});
+    if(o.tc&&it.tc.length) l.push({t:it.tc.join(' / '),c:'tc'});
     return l;
   }
   function draw(){ cancelAnimationFrame(raf); raf=requestAnimationFrame(_draw); }
   function _draw(){
     layer.clearLayers();
     const o=cfg.opts(); info={total:0,ocultas:0,excedido:false};
-    if((!o.serie&&!o.ubic)||!items.length||!map._loaded){ cfg.onInfo&&cfg.onInfo(info); return; }
+    if((!o.serie&&!o.ubic&&!o.tc)||!items.length||!map._loaded){ cfg.onInfo&&cfg.onInfo(info); return; }
     const sz=map.getSize(), pad=40, vis=[];
     for(const it of items){
       const p=map.latLngToContainerPoint([it.lat,it.lon]);
@@ -1029,7 +1098,7 @@ function detectSep(l){return((l.match(/;/g)||[]).length>(l.match(/,/g)||[]).leng
 function parseCoord(s){if(!s)return NaN;return parseFloat(s.trim().replace(',','.'));}
 
 function parseCSV(text){
-  const lines=text.split(/\r?\n/);
+  const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/);
   if(lines.length<2) return [];
   const sep=detectSep(lines[0]);
   const hdrs=parseRow(lines[0],sep).map(h=>h.replace(/"/g,'').trim().toLowerCase());
@@ -1045,6 +1114,9 @@ function parseCSV(text){
     gkY:    fi('coordenada y')>=0?fi('coordenada y'):COL.gkY,
     letra:  fi('letra'),
     bis:    fi('bis'),
+    id:     hdrs.findIndex(h=>h==='id'),
+    tablero:fi('tablero'),
+    circuito:fi('circuito'),
   };
 
   const result=[];
@@ -1065,6 +1137,10 @@ function parseCSV(text){
       altura:(cols[idx.altura]||'').replace(/"/g,'').trim(),
       letra: idx.letra>=0?(cols[idx.letra]||'').replace(/"/g,'').trim().toUpperCase():'',
       bis:   idx.bis>=0?(cols[idx.bis]||'').replace(/"/g,'').trim():'',
+      id:    idx.id>=0?(cols[idx.id]||'').replace(/"/g,'').trim():'',
+      tablero: idx.tablero>=0?(cols[idx.tablero]||'').replace(/"/g,'').trim():'',
+      circuito:idx.circuito>=0?(cols[idx.circuito]||'').replace(/"/g,'').trim():'',
+      gx:gkX, gy:gkY,
       lat:+lat.toFixed(6),lon:+lon.toFixed(6)
     });
   }
@@ -1079,7 +1155,7 @@ async function guardarEnCache(arr){
   try{
     const cache = await caches.open(SW_CACHE);
     const blob  = new Blob([JSON.stringify(arr)],{type:'application/json'});
-    cache.delete('./alumbrado-data.json').catch(()=>{});          // copia de la versión anterior
+    ['./alumbrado-data.json','./alumbrado-data-v4.json'].forEach(u=>cache.delete(u).catch(()=>{}));   // copias de versiones anteriores
     await cache.put(DATA_URL, new Response(blob,{status:200,headers:{'Content-Type':'application/json','X-Cached-At':String(ts)}}));
     try{ localStorage.removeItem(CACHE_KEY); }catch(e){}
     try{ localStorage.setItem(CACHE_TS, String(ts)); }catch(e){}
@@ -1396,6 +1472,7 @@ function makePopup(d){
     <div class="popup-row"><b>Clasificación:</b> ${esc(clasifName(d.clasif))}</div>
     <div class="popup-row"><b>Ubicación:</b> ${esc(textoUbic(d))}</div>
     ${(()=>{const o=sectorDe(d.lat,d.lon);return o?`<div class="popup-sect"><b>Subzona ${esc(o.sz)}</b> · Sector ${o.s} · Zona ${o.z}</div>`:'<div class="popup-sect" style="opacity:.7">Fuera de los sectores</div>';})()}
+    ${(()=>{const a=asigDe(d);return (a.tab||a.cir)?`<div class="popup-asig"><b>Tablero:</b> ${esc(a.tab||'—')} · <b>Circuito:</b> ${esc(a.cir||'—')}${a.local?`<br><small>Asignado por ${esc(a.user||'')} el ${esc(a.fecha||'')} · pendiente de pasar a la planilla</small>`:''}</div>`:'';})()}
     <div class="popup-row"><b>A:</b> ${Math.round(d.dist||0)} m del punto</div>
     <div class="popup-row"><b>Coord:</b> ${d.lat.toFixed(6)}, ${d.lon.toFixed(6)}</div>
     <div class="trill-actions">
@@ -1608,6 +1685,7 @@ function renderResultado(){
         if(e.originalEvent&&e.originalEvent.shiftKey&&!trilladaOn){ toggleSel(d); return; }
         m.openPopup();
       });
+      m.on('contextmenu',e=>abrirCtx(e,d));
       m._eq=d; marcadores.push(m);
       layers[tk].addLayer(m);
     }
@@ -1711,6 +1789,7 @@ const Auth={
     if(guardar){try{localStorage.setItem(SESSION_KEY,JSON.stringify(Object.assign({},u,{exp:Date.now()+SESSION_HORAS*3600e3})));}catch(e){}}
     document.getElementById('loginGate').classList.add('hidden');
     document.getElementById('userTag').innerHTML=`👤 ${esc(this.user)}${this.rol?' · '+esc(this.rol):''}<a onclick="Auth.logout()">Salir</a>`;
+    actualizarAsigUI();
     if(!this.started){this.started=true;this.onOk&&this.onOk();}
   },
   logout(){
@@ -2074,6 +2153,139 @@ function initSeleccionCaja(){
 }
 let ultimoArrastre=0;
 
+// ── TABLERO Y CIRCUITO (solo perfil Admin) ────────────────────────────────
+// Las asignaciones se guardan en este dispositivo (por ID del equipo) y se descargan como CSV
+// con las columnas «Tablero» y «Circuito», listo para pegar en la planilla o volver a cargar en la app.
+const ASIG_KEY='autotrol_alumbrado_asig_v1';
+let ASIG=(()=>{try{return JSON.parse(localStorage.getItem(ASIG_KEY)||'{}');}catch(e){return {};}})();
+function esAdmin(){ return /admin/i.test(Auth.rol||''); }
+function claveEq(d){ return d.id?('id:'+d.id):('s:'+[d.serie,d.tipo,d.clasif,d.lat,d.lon].join('|')); }
+function asigDe(d){
+  const a=ASIG[claveEq(d)];
+  if(a) return {tab:a.tab,cir:a.cir,local:true,user:a.user,fecha:a.fecha};
+  return {tab:d.tablero||'',cir:d.circuito||'',local:false};
+}
+function guardarAsig(){ try{localStorage.setItem(ASIG_KEY,JSON.stringify(ASIG));}catch(e){toast('No se pudo guardar en el navegador');} actualizarAsigUI(); }
+function actualizarAsigUI(){
+  const n=Object.keys(ASIG).length, t=document.getElementById('asigTools');
+  if(!t) return;
+  t.classList.toggle('on',esAdmin());
+  document.getElementById('asigCount').innerHTML=n?`<b style="color:var(--text)">${n}</b> luminaria${n>1?'s':''} con asignación nueva (pendiente${n>1?'s':''} de pasar a la planilla).`:'Sin asignaciones nuevas.';
+}
+const esLuminaria=d=>tipoKey(d.tipo)==='lampara';
+// Menú contextual (botón derecho)
+let ctxObjetivo=[];
+function abrirCtx(ev,d){
+  if(!esAdmin()||trilladaOn) return;
+  const oe=ev.originalEvent||ev; if(oe.preventDefault) oe.preventDefault();
+  // objetivo: las luminarias seleccionadas; si se hizo clic en una luminaria no seleccionada, solo esa (y las del mismo poste)
+  let obj=[...SEL.values()].filter(esLuminaria);
+  if(d&&!SEL.has(d._k)){
+    const k=d.lat.toFixed(6)+','+d.lon.toFixed(6);
+    obj=marcadores.map(m=>m._eq).filter(x=>esLuminaria(x)&&x.lat.toFixed(6)+','+x.lon.toFixed(6)===k);
+  }
+  ctxObjetivo=obj;
+  const n=obj.length, otros=[...SEL.values()].filter(x=>!esLuminaria(x)).length;
+  const conVal=obj.filter(x=>{const a=asigDe(x);return a.tab||a.cir;}).length;
+  const m=document.getElementById('ctxMenu');
+  m.innerHTML=`<div class="hd">${n?`${n} luminaria${n>1?'s':''}${conVal?` · ${conVal} ya con tablero/circuito`:''}`:'No hay luminarias seleccionadas'}${otros&&!d?`<br>${otros} equipo${otros>1?'s':''} que no son luminarias se ignoran`:''}</div>
+    <button type="button" ${n?'':'disabled'} onclick="cerrarCtx();asigAbrir()">🔌 Asignar tablero y circuito…</button>
+    <button type="button" ${conVal&&obj.some(x=>ASIG[claveEq(x)])?'':'disabled'} onclick="cerrarCtx();asigQuitar()">↺ Deshacer asignación nueva</button>
+    <button type="button" ${SEL.size?'':'disabled'} onclick="cerrarCtx();limpiarSel()">✕ Limpiar selección</button>
+    ${n?'':'<div class="hd" style="border:0;margin:0">Seleccioná luminarias con Shift + clic o Shift + arrastrar.</div>'}`;
+  m.classList.add('on');
+  const x=oe.clientX, y=oe.clientY, w=m.offsetWidth, h=m.offsetHeight;
+  m.style.left=Math.min(x,innerWidth-w-8)+'px'; m.style.top=Math.min(y,innerHeight-h-8)+'px';
+}
+function cerrarCtx(){ document.getElementById('ctxMenu').classList.remove('on'); }
+document.addEventListener('mousedown',e=>{ if(!e.target.closest('#ctxMenu')) cerrarCtx(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ cerrarCtx(); if(!document.getElementById('asigGate').classList.contains('hidden')) asigCerrar(); } });
+// Diálogo de asignación
+let asigPendiente=null;
+function asigAbrir(){
+  const obj=ctxObjetivo; if(!obj.length) return;
+  const tabs=new Set(obj.map(x=>asigDe(x).tab)), cirs=new Set(obj.map(x=>asigDe(x).cir));
+  document.getElementById('asigSub').textContent=`${obj.length} luminaria${obj.length>1?'s':''}: ${obj.slice(0,4).map(x=>'Nº '+x.serie).join(', ')}${obj.length>4?'…':''}`;
+  document.getElementById('asigTab').value=tabs.size===1?[...tabs][0]:'';      // si todas comparten valor, se propone
+  document.getElementById('asigCir').value=cirs.size===1?[...cirs][0]:'';
+  document.getElementById('asigErr').textContent='';
+  asigResetBtns();
+  document.getElementById('asigGate').classList.remove('hidden');
+  setTimeout(()=>document.getElementById('asigTab').focus(),60);
+}
+function asigCerrar(){ document.getElementById('asigGate').classList.add('hidden'); asigPendiente=null; }
+function asigResetBtns(){
+  document.getElementById('asigWarn').classList.remove('on');
+  document.getElementById('asigBtns').innerHTML='<button class="gate-btn" type="submit">Guardar</button><button class="gate-btn sec" type="button" onclick="asigCerrar()">Cancelar</button>';
+}
+function asigGuardar(ev){
+  ev.preventDefault();
+  const tab=document.getElementById('asigTab').value.trim(), cir=document.getElementById('asigCir').value.trim();
+  if(!tab&&!cir){ document.getElementById('asigErr').textContent='Ingresá el tablero, el circuito o ambos.'; return false; }
+  const obj=ctxObjetivo;
+  // ¿alguna ya tiene un valor distinto en el campo que se va a escribir?
+  const pisa=obj.filter(x=>{ const a=asigDe(x); return (tab&&a.tab&&a.tab!==tab)||(cir&&a.cir&&a.cir!==cir); });
+  if(pisa.length&&!asigPendiente){
+    asigPendiente={tab,cir};
+    const w=document.getElementById('asigWarn');
+    w.innerHTML=`<b>⚠ ${pisa.length} de ${obj.length} luminaria${obj.length>1?'s':''} ya ${pisa.length>1?'tienen':'tiene'} tablero o circuito:</b>
+      <ul>${pisa.slice(0,30).map(x=>{const a=asigDe(x);return `<li>Nº ${esc(x.serie)} · ${esc(textoUbic(x))} → T ${esc(a.tab||'–')} · C ${esc(a.cir||'–')}</li>`;}).join('')}${pisa.length>30?`<li>… y ${pisa.length-30} más</li>`:''}</ul>
+      ¿Querés reemplazar esos valores?`;
+    w.classList.add('on');
+    document.getElementById('asigBtns').innerHTML=`<button class="gate-btn" type="button" onclick="asigAplicar(true)">Reemplazar todas</button>
+      ${pisa.length<obj.length?'<button class="gate-btn sec" type="button" onclick="asigAplicar(false)">Solo las que no tienen valor</button>':''}
+      <button class="gate-btn sec" type="button" onclick="asigCerrar()">Cancelar</button>`;
+    return false;
+  }
+  asigPendiente={tab,cir}; asigAplicar(true); return false;
+}
+function asigAplicar(reemplazar){
+  const {tab,cir}=asigPendiente||{}; if(!tab&&!cir) return;
+  const f=new Date(), p2=n=>String(n).padStart(2,'0'), fecha=`${p2(f.getDate())}/${p2(f.getMonth()+1)}/${f.getFullYear()} ${p2(f.getHours())}:${p2(f.getMinutes())}`;
+  let n=0, saltadas=0;
+  ctxObjetivo.forEach(x=>{
+    const a=asigDe(x);
+    const pisa=(tab&&a.tab&&a.tab!==tab)||(cir&&a.cir&&a.cir!==cir);
+    if(pisa&&!reemplazar){ saltadas++; return; }
+    ASIG[claveEq(x)]={tab:tab||a.tab||'',cir:cir||a.cir||'',user:Auth.user||'',fecha,
+      id:x.id||'',serie:x.serie,tipo:x.tipo,calle:x.calle,altura:x.altura,ant_tab:x.tablero||'',ant_cir:x.circuito||''};
+    n++;
+  });
+  guardarAsig(); asigCerrar();
+  if(etqMain) etqMain.setItems(equiposVisibles());
+  toast(`✓ Tablero/circuito asignado a ${n} luminaria${n!==1?'s':''}${saltadas?` · ${saltadas} sin cambios`:''}`,4000);
+}
+function asigQuitar(){
+  const obj=ctxObjetivo.filter(x=>ASIG[claveEq(x)]); if(!obj.length) return;
+  if(!confirm(`¿Deshacer la asignación nueva de ${obj.length} luminaria${obj.length>1?'s':''}? Vuelven a tener los valores de la planilla.`)) return;
+  obj.forEach(x=>delete ASIG[claveEq(x)]); guardarAsig();
+  if(etqMain) etqMain.setItems(equiposVisibles());
+  toast('Asignación deshecha');
+}
+// Exportación CSV (separador ; y UTF-8 con BOM, se abre bien en Excel)
+function descargarCSV(nombre,cols,filas){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const csv='\uFEFF'+[cols.map(q).join(';')].concat(filas.map(r=>r.map(q).join(';'))).join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  a.download=`${nombre}_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.csv`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+const fmtCoord=v=>(v==null||isNaN(v))?'':String(v).replace('.',',');
+function exportarCSVCompleto(){
+  if(!datos.length){ toast('No hay datos cargados'); return; }
+  const cols=['ID','Nº de serie','Tipo','Clasificación','Ubicación: Calle','Ubicación: Altura','Ubicación: Letra','Ubicación: Bis','Ubicación: Coordenada X','Ubicación: Coordenada Y','Lat','Lon','Tablero','Circuito','Asignado por','Fecha asignación'];
+  const filas=datos.map(d=>{ const a=asigDe(d), l=ASIG[claveEq(d)];
+    return [d.id,d.serie,d.tipo,d.clasif,d.calle,d.altura,d.letra,d.bis,fmtCoord(d.gx),fmtCoord(d.gy),fmtCoord(d.lat),fmtCoord(d.lon),a.tab,a.cir,l?l.user:'',l?l.fecha:'']; });
+  descargarCSV('equipamiento_tablero_circuito',cols,filas);
+  toast(`⬇ CSV con ${datos.length.toLocaleString()} equipos`);
+}
+function exportarAsignaciones(){
+  const v=Object.values(ASIG); if(!v.length){ toast('Todavía no hay asignaciones nuevas'); return; }
+  descargarCSV('asignaciones_tablero_circuito',['ID','Nº de serie','Tipo','Calle','Altura','Tablero','Circuito','Tablero anterior','Circuito anterior','Asignado por','Fecha'],
+    v.map(a=>[a.id,a.serie,a.tipo,a.calle,a.altura,a.tab,a.cir,a.ant_tab,a.ant_cir,a.user,a.fecha]));
+}
+
 // ── PREVISUALIZAR / IMPRIMIR / PDF ────────────────────────────────────────
 // Arma una hoja A4 real (en mm) con encabezado, mapa centrado en los equipos destacados y leyenda.
 // En pantalla la hoja se muestra reducida; al imprimir sale a tamaño real. Para PDF: elegir
@@ -2100,6 +2312,8 @@ function abrirPreview(){
   document.querySelectorAll('#searchbar .dd').forEach(d=>d.classList.add('collapsed'));
   PV.ori=leerPref('pvOri','land'); PV.baseK=leerPref('pvBase','claro');
   document.getElementById('pvSerie').checked=document.getElementById('lblSerie').checked;
+  document.getElementById('pvTarea').value=leerPref('otTarea','');
+  document.getElementById('pvTecnico').value=leerPref('otTecnico','');
   document.getElementById('pvUbic').checked=document.getElementById('lblUbic').checked;
   document.getElementById('pv').classList.add('open');
   pvRender(true);
@@ -2114,6 +2328,12 @@ function pvSet(o){
   if(o.base){ PV.baseK=o.base; guardarPref('pvBase',o.base); }
   const keep=PV.map&&!o.ori?{c:PV.map.getCenter(),z:PV.map.getZoom()}:null;   // mantener el encuadre salvo al girar la hoja
   pvRender(!keep,keep);
+}
+function pvOt(){
+  const t=document.getElementById('pvTarea').value, c=document.getElementById('pvTecnico').value;
+  guardarPref('otTarea',t); guardarPref('otTecnico',c);
+  const a=document.getElementById('otTarea'), b=document.getElementById('otTecnico');
+  if(a) a.textContent=t; if(b) b.textContent=c;
 }
 function pvLbl(){ if(PV.etq) PV.etq.draw(); }
 function pvFit(){
@@ -2150,11 +2370,23 @@ function pvRender(fit,keep){
     <div id="pv-map"></div>
     <div class="pv-foot">${leyT}${leyC?'<span class="sep"></span>'+leyC:''}</div>
   </div>`;
-  if(document.getElementById('pvLista').checked){
+  const conLista=document.getElementById('pvLista').checked;
+  document.getElementById('pvOtWrap').classList.toggle('on',conLista);
+  if(conLista){
+    // Orden de trabajo: columnas fijas + Observaciones en blanco (espacio para ~150 caracteres a mano)
     const filas=pts.map((d,i)=>{ const o=sectorDe(d.lat,d.lon);
-      return `<tr><td class="n">${i+1}</td><td>${esc(d.serie)}</td><td>${esc(d.tipo)}</td><td>${esc(clasifName(d.clasif))}</td><td>${esc(d.calle)}</td><td class="n">${esc(d.altura)}</td><td>${esc(d.letra||'')}</td><td>${esc(bisTxt(d.bis))}</td><td>${o?esc(o.sz):''}</td><td class="n">${Math.round(d.dist||0)}</td></tr>`; }).join('');
-    html+=`<div class="pv-page pv-list pv-${ori}"><h4>Listado de equipos · ${esc(lbl)}${radioTxt} · ${fecha}</h4>
-      <table><thead><tr><th>#</th><th>Nº de serie</th><th>Tipo</th><th>Clasificación</th><th>Calle</th><th>Altura</th><th>Letra</th><th>Bis</th><th>Subzona</th><th>Dist. (m)</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+      return `<tr><td class="n">${i+1}</td><td>${esc(d.serie)}</td><td>${esc(d.tipo)}</td><td title="${esc(clasifName(d.clasif))}">${esc(clasifName(d.clasif))}</td><td>${esc(d.calle)}</td><td class="n">${esc(d.altura)}</td><td>${esc(d.letra||'')}</td><td>${esc(bisTxt(d.bis))}</td><td>${o?esc(o.sz):''}</td><td class="obs">&nbsp;</td></tr>`; }).join('');
+    const cols=land?[4,8,7.5,11,12,5.5,4,3.5,6]:[5,10,8.5,11,13,6.5,4.5,4,7];      // % (el resto es Observaciones)
+    const obs=100-cols.reduce((a,b)=>a+b,0);
+    html+=`<div class="pv-page pv-list pv-${ori}">
+      <div class="ot-head"><img src="${logo}" alt="AUTOTROL">
+        <div class="ot-t"><b>Orden de trabajo · Listado de equipos</b><span>${esc(lbl)}${radioTxt}${subz.size?` · Subzona${subz.size>1?'s':''} ${esc([...subz].sort().join(', '))}`:''}</span>
+          <dl class="ot-grid"><dt>Supervisor:</dt><dd>${esc(Auth.user||'')}</dd>
+            <dt>Tipo de tarea:</dt><dd id="otTarea">${esc(document.getElementById('pvTarea').value)}</dd>
+            <dt>Técnico asignado:</dt><dd id="otTecnico">${esc(document.getElementById('pvTecnico').value)}</dd></dl></div>
+        <div class="ot-meta">Fecha: <b>${fecha}</b><br>${pts.length.toLocaleString()} equipo${pts.length===1?'':'s'}</div></div>
+      <table><colgroup>${cols.map(w=>`<col style="width:${w}%">`).join('')}<col style="width:${obs}%"></colgroup>
+      <thead><tr><th>#</th><th>Nº de serie</th><th>Tipo</th><th>Clasificación</th><th>Calle</th><th>Altura</th><th>Letra</th><th>Bis</th><th>Subzona</th><th>Observaciones</th></tr></thead><tbody>${filas}</tbody></table></div>`;
   }
   document.getElementById('pv-pages').innerHTML=html;
   let st=document.getElementById('pvPageCss'); if(!st){ st=document.createElement('style'); st.id='pvPageCss'; document.head.appendChild(st); }
@@ -2184,7 +2416,7 @@ function pvRender(fit,keep){
     const svg=shapeSVG(shapeOf(d.clasif),col==='#FFD166'&&!b.dark?'#F2B705':col,20).replace('stroke="#fff"',`stroke="${stroke}"`);
     L.marker([d.lat,d.lon],{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:svg,iconSize:[20,20],iconAnchor:[10,10]})}).addTo(m);
   });
-  PV.etq=Etiquetador(m,{max:1500,dot:10,dentro:true,opts:()=>({serie:document.getElementById('pvSerie').checked,ubic:document.getElementById('pvUbic').checked}),
+  PV.etq=Etiquetador(m,{max:1500,dot:10,dentro:true,opts:()=>({serie:document.getElementById('pvSerie').checked,ubic:document.getElementById('pvUbic').checked,tc:document.getElementById('lblTC').checked}),
     onInfo:i=>{ pvMsg(i.excedido?`Hay ${i.total} equipos en la hoja: acercá el mapa para mostrar las etiquetas.`:
       i.ocultas?`${i.ocultas} etiqueta${i.ocultas>1?'s':''} no entra${i.ocultas>1?'n':''} sin superponerse: acercá el mapa o usá la hoja en otra orientación.`:''); }});
   PV.etq.setItems(pts);
