@@ -683,7 +683,7 @@ body.trillada #selBar{display:none}
   <!-- Derecha -->
   <div id="header-right">
     <div id="header-version">
-      <strong>Versión 1.4</strong>
+      <strong>Versión 1.5</strong>
       <span>Martin Cipriani</span>
       <span id="userTag"></span>
     </div>
@@ -765,6 +765,10 @@ body.trillada #selBar{display:none}
       <div class="dd-sec">Tablero y circuito (Admin)</div>
       <div class="asig-info" id="asigCount">Sin asignaciones nuevas.</div>
       <div class="asig-info">Seleccioná luminarias con Shift y usá el botón derecho del mouse.</div>
+      <button type="button" class="tb-btn go" id="btnEnviar" style="display:none;background:var(--orange);color:#fff;border-color:var(--orange)" onclick="sincronizarAsig(false)">⬆ Enviar pendientes a la planilla</button>
+      <div class="dd-sec">Conexión con la planilla</div>
+      <div class="asig-info" id="apiEstado"></div>
+      <button type="button" class="tb-btn" onclick="configurarApi()">⚙ Configurar Apps Script…</button>
       <button type="button" class="tb-btn" onclick="exportarCSVCompleto()">⬇ CSV completo con tablero y circuito</button>
       <button type="button" class="tb-btn" onclick="exportarAsignaciones()">⬇ CSV solo de asignaciones</button>
     </div>
@@ -1192,6 +1196,37 @@ function pedirAlmacenamientoPersistente(){
 //    o tiene más de CACHE_TTL, se empieza a descargar la planilla en segundo plano.
 // 2) Al ingresar, los equipos se muestran al instante desde la copia; si había una descarga en curso,
 //    los datos nuevos reemplazan a los anteriores cuando terminan de llegar.
+// ── CONEXIÓN CON LA PLANILLA (Apps Script, ver Code.gs) ───────────────────
+// Pegá acá la URL /exec de la implementación del Apps Script. Con ella la app lee la planilla
+// aunque sea privada y graba Tablero y Circuito directamente en ella.
+const API_URL_DEF = 'https://script.google.com/macros/s/AKfycbzqJpYDwCsA_Xd4LFgVpUawNR5ggb94L8qeT5-waSNKfRTrgQmfPN1HSaD-IPEV10hO/exec';
+function apiUrl(){ return leerPref('apiUrl','')||API_URL_DEF; }
+function tokenActual(){
+  if(Auth.token) return Auth.token;
+  try{ const ss=JSON.parse(localStorage.getItem(SESSION_KEY)||'null'); if(ss&&ss.exp>Date.now()&&ss.token) return ss.token; }catch(e){}
+  return null;
+}
+async function api(payload,opt){
+  opt=opt||{};
+  const ctrl=new AbortController(), tid=setTimeout(()=>ctrl.abort(),opt.timeout||30000);
+  try{
+    const r=await fetch(apiUrl(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),signal:ctrl.signal,cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const txt=opt.progreso?await leerCSVconProgreso(r):await r.text();
+    let j; try{ j=JSON.parse(txt); }catch(e){ throw new Error('El Apps Script no respondió JSON: revisá que esté implementado con acceso «Cualquier usuario»'); }
+    if(!j.ok){ const e=new Error(String(j.err||'Error del Apps Script').replace(/^SESION:\s*/,'')); e.sesion=/^SESION:/.test(j.err||''); throw e; }
+    return j;
+  }finally{ clearTimeout(tid); }
+}
+function configurarApi(){
+  const v=prompt('URL del Apps Script (termina en /exec).\nDejalo vacío para no usarlo.',leerPref('apiUrl','')||API_URL_DEF);
+  if(v===null) return;
+  const u=v.trim();
+  if(u&&!/^https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(u)){ toast('La URL tiene que ser https://script.google.com/macros/s/…/exec',5000); return; }
+  guardarPref('apiUrl',u); actualizarAsigUI();
+  toast(u?'Conexión guardada. Cerrá sesión y volvé a ingresar para activarla.':'Conexión quitada',5000);
+}
+
 // Enlace alternativo opcional: Archivo → Compartir → Publicar en la Web → CSV (se guarda en este dispositivo)
 function csvUrls(){ const alt=leerPref('csvUrl',''); return alt?[alt,...CSV_URLS]:CSV_URLS; }
 function normalizarEnlaceCSV(u){
@@ -1216,6 +1251,7 @@ function configurarEnlace(){
 // Explica por qué falló la descarga
 function motivoError(e){
   if(!navigator.onLine) return 'El dispositivo no tiene conexión a internet.';
+  if(e&&e.api) return e.sesion?'La sesión venció: tocá «Salir» y volvé a ingresar.':'No se pudo leer la planilla por el Apps Script: '+e.message;
   if(e&&e.name==='AbortError') return 'Google tardó demasiado en responder. Probá de nuevo en un rato.';
   if(e&&(e.privada||e instanceof TypeError))
     return 'Google no deja leer la planilla porque es PRIVADA. Pedile al dueño que la comparta como «Cualquier persona con el enlace · Lector», o que la publique en la Web como CSV y pegá ese enlace abajo.';
@@ -1228,7 +1264,8 @@ let cacheInfo=null;                // {arr,ts} leído al iniciar
 let appLista=false;                // true después del login
 const precargaP=(async()=>{
   cacheInfo=await leerDeCache();
-  if(!cacheInfo || (Date.now()-cacheInfo.ts)>CACHE_TTL) descargarPlanilla().catch(()=>{});
+  const puede=!apiUrl()||tokenActual();
+  if(puede && (!cacheInfo || (Date.now()-cacheInfo.ts)>CACHE_TTL)) descargarPlanilla().catch(()=>{});
   return cacheInfo;
 })();
 
@@ -1236,7 +1273,20 @@ function descargarPlanilla(){
   if(descargaEnCurso) return descargaEnCurso;
   descargaEnCurso=(async()=>{
     let ultimoErr=null;
-    for(const u of csvUrls()){
+    const tok=tokenActual();
+    if(apiUrl()&&tok){                                   // 1) por el Apps Script (planilla privada)
+      try{
+        const j=await api({action:'datos',token:tok},{timeout:90000,progreso:true});
+        const parsed=parseCSV(j.csv||'');
+        if(!parsed.length) throw new Error('El Apps Script devolvió la planilla sin equipos con coordenadas');
+        await guardarEnCache(parsed);
+        cacheInfo={arr:parsed,ts:Date.now()};
+        if(appLista) aplicarDatos(parsed,true);
+        ultimoErrorDescarga=''; document.getElementById('wc-err').textContent='';
+        return parsed;
+      }catch(e){ ultimoErr=e; ultimoErr.api=true; }
+    }
+    for(const u of csvUrls()){                           // 2) enlace público / publicado
       try{
         const ctrl=new AbortController();
         const tid=setTimeout(()=>ctrl.abort(),60000);
@@ -1252,7 +1302,7 @@ function descargarPlanilla(){
         if(appLista) aplicarDatos(parsed,true);
         ultimoErrorDescarga=''; document.getElementById('wc-err').textContent='';
         return parsed;
-      }catch(e){ if(!ultimoErr||!(ultimoErr.privada||ultimoErr instanceof TypeError)) ultimoErr=e; }
+      }catch(e){ if(!ultimoErr||!(ultimoErr.api||ultimoErr.privada||ultimoErr instanceof TypeError)) ultimoErr=e; }
     }
     ultimoErrorDescarga=motivoError(ultimoErr);
     document.getElementById('wc-err').textContent=ultimoErrorDescarga;
@@ -1275,6 +1325,7 @@ async function cargarDatos(){
   if(c && !datos.length){
     aplicarDatos(c.arr,false);
     toast(`${datos.length.toLocaleString()} equipos listos`);
+    if(!descargaEnCurso && (Date.now()-c.ts)>CACHE_TTL) descargarPlanilla().catch(()=>{});   // (con Apps Script arranca al tener sesión)
     const dp=descargaEnCurso;                // actualización en segundo plano: avisar si falla
     if(dp) dp.catch(()=>{ const f=new Date(c.ts), p2=n=>String(n).padStart(2,'0');
       toast(`No se pudo actualizar desde Google. Se usan los datos guardados el ${p2(f.getDate())}/${p2(f.getMonth()+1)} ${p2(f.getHours())}:${p2(f.getMinutes())}.`,7000); });
@@ -1472,7 +1523,7 @@ function makePopup(d){
     <div class="popup-row"><b>Clasificación:</b> ${esc(clasifName(d.clasif))}</div>
     <div class="popup-row"><b>Ubicación:</b> ${esc(textoUbic(d))}</div>
     ${(()=>{const o=sectorDe(d.lat,d.lon);return o?`<div class="popup-sect"><b>Subzona ${esc(o.sz)}</b> · Sector ${o.s} · Zona ${o.z}</div>`:'<div class="popup-sect" style="opacity:.7">Fuera de los sectores</div>';})()}
-    ${(()=>{const a=asigDe(d);return (a.tab||a.cir)?`<div class="popup-asig"><b>Tablero:</b> ${esc(a.tab||'—')} · <b>Circuito:</b> ${esc(a.cir||'—')}${a.local?`<br><small>Asignado por ${esc(a.user||'')} el ${esc(a.fecha||'')} · pendiente de pasar a la planilla</small>`:''}</div>`:'';})()}
+    ${(()=>{const a=asigDe(d);return (a.tab||a.cir)?`<div class="popup-asig"><b>Tablero:</b> ${esc(a.tab||'—')} · <b>Circuito:</b> ${esc(a.cir||'—')}${a.local?`<br><small>Asignado por ${esc(a.user||'')} el ${esc(a.fecha||'')} · ${apiUrl()?'pendiente de enviar a la planilla':'pendiente de pasar a la planilla'}</small>`:''}</div>`:'';})()}
     <div class="popup-row"><b>A:</b> ${Math.round(d.dist||0)} m del punto</div>
     <div class="popup-row"><b>Coord:</b> ${d.lat.toFixed(6)}, ${d.lon.toFixed(6)}</div>
     <div class="trill-actions">
@@ -1784,12 +1835,15 @@ const Auth={
     document.getElementById('loginGate').classList.remove('hidden');
     setTimeout(()=>document.getElementById('lg-user').focus(),100);
   },
+  token:null,
   entrar(u,guardar){
+    this.token=u.token||null;
     this.user=u.nombre; this.login_id=u.nombre; this.rol=u.rol||''; this.escritura=u.escritura!==false;
-    if(guardar){try{localStorage.setItem(SESSION_KEY,JSON.stringify(Object.assign({},u,{exp:Date.now()+SESSION_HORAS*3600e3})));}catch(e){}}
+    if(guardar){try{localStorage.setItem(SESSION_KEY,JSON.stringify(Object.assign({},u,{exp:Math.min(u.exp||Infinity,Date.now()+SESSION_HORAS*3600e3)})));}catch(e){}}
     document.getElementById('loginGate').classList.add('hidden');
     document.getElementById('userTag').innerHTML=`👤 ${esc(this.user)}${this.rol?' · '+esc(this.rol):''}<a onclick="Auth.logout()">Salir</a>`;
     actualizarAsigUI();
+    setTimeout(()=>sincronizarAsig(true),1500);
     if(!this.started){this.started=true;this.onOk&&this.onOk();}
   },
   logout(){
@@ -1837,6 +1891,20 @@ const Auth={
     const u=this.norm(document.getElementById('lg-user').value), p=this.norm(document.getElementById('lg-pass').value);
     const err=document.getElementById('lg-err'), btn=document.getElementById('lg-btn');
     err.textContent=''; btn.disabled=true; btn.classList.add('busy'); document.getElementById('lg-txt').textContent='Verificando…';
+    if(apiUrl()){                                        // con Apps Script: lo valida el servidor y entrega el pase
+      try{
+        const r=await api({action:'login',user:u,pass:p},{timeout:20000});
+        btn.disabled=false; btn.classList.remove('busy'); document.getElementById('lg-txt').textContent='Ingresar';
+        this.entrar({nombre:r.nombre,rol:r.rol,escritura:r.escritura,token:r.token,exp:r.exp},true);
+        return false;
+      }catch(e){
+        if(!(e instanceof TypeError)&&e.name!=='AbortError'){         // respuesta del servidor: usuario o clave mal
+          btn.disabled=false; btn.classList.remove('busy'); document.getElementById('lg-txt').textContent='Ingresar';
+          err.textContent=e.message; document.getElementById('lg-pass').value=''; return false;
+        }
+        // sin conexión con el Apps Script: se sigue con la tabla de usuarios guardada
+      }
+    }
     const {list,offline}=await this.cargarUsuarios();
     btn.disabled=false; btn.classList.remove('busy'); document.getElementById('lg-txt').textContent='Ingresar';
     if(!list){err.textContent='No se pudo consultar la tabla de usuarios. Verificá tu conexión.';return false;}
@@ -2165,12 +2233,45 @@ function asigDe(d){
   if(a) return {tab:a.tab,cir:a.cir,local:true,user:a.user,fecha:a.fecha};
   return {tab:d.tablero||'',cir:d.circuito||'',local:false};
 }
+// Actualiza Tablero/Circuito en todas las copias del equipo (datos, resultado, selección)
+function setTC(id,tab,cir){
+  const f=d=>{ if(d&&d.id===id){ d.tablero=tab; d.circuito=cir; } };
+  datos.forEach(f); if(ultimo) ultimo.dentro.forEach(f); SEL.forEach(f); marcadores.forEach(m=>f(m._eq));
+}
+let sincronizando=false;
+async function sincronizarAsig(silencio){
+  if(!apiUrl()||sincronizando) return;
+  const pend=Object.entries(ASIG).filter(([k,a])=>a.id);
+  if(!pend.length) return;
+  const tok=tokenActual();
+  if(!tok){ if(!silencio) toast('Para guardar en la planilla tocá «Salir» y volvé a ingresar',5000); return; }
+  if(!navigator.onLine){ if(!silencio) toast(`Sin conexión: ${pend.length} asignación(es) quedan pendientes y se envían solas al volver la señal`,5000); return; }
+  sincronizando=true; actualizarAsigUI();
+  try{
+    const r=await api({action:'asignar',token:tok,items:pend.map(([k,a])=>({id:a.id,tab:a.tab,cir:a.cir,serie:a.serie}))},{timeout:60000});
+    const ok=new Set(r.actualizados||[]), nf=new Set(r.noEncontrados||[]);
+    pend.forEach(([k,a])=>{
+      if(ok.has(String(a.id))){ setTC(a.id,a.tab,a.cir); delete ASIG[k]; }
+      else if(nf.has(String(a.id))) delete ASIG[k];
+    });
+    guardarAsig(); guardarEnCache(datos);
+    if(etqMain) etqMain.setItems(equiposVisibles());
+    toast(`✓ Guardado en la planilla: ${ok.size} luminaria${ok.size!==1?'s':''}${nf.size?` · ${nf.size} ID no encontrado${nf.size>1?'s':''} en la planilla`:''}`,4500);
+  }catch(e){
+    if(!silencio||e.sesion) toast((e.sesion?'La sesión venció: tocá «Salir» y volvé a ingresar. ':'No se pudo guardar en la planilla: '+e.message+'. ')+'Las asignaciones quedan pendientes.',6500);
+  }finally{ sincronizando=false; actualizarAsigUI(); }
+}
+window.addEventListener('online',()=>sincronizarAsig(true));
 function guardarAsig(){ try{localStorage.setItem(ASIG_KEY,JSON.stringify(ASIG));}catch(e){toast('No se pudo guardar en el navegador');} actualizarAsigUI(); }
 function actualizarAsigUI(){
   const n=Object.keys(ASIG).length, t=document.getElementById('asigTools');
   if(!t) return;
   t.classList.toggle('on',esAdmin());
-  document.getElementById('asigCount').innerHTML=n?`<b style="color:var(--text)">${n}</b> luminaria${n>1?'s':''} con asignación nueva (pendiente${n>1?'s':''} de pasar a la planilla).`:'Sin asignaciones nuevas.';
+  const conApi=!!apiUrl();
+  document.getElementById('asigCount').innerHTML=n?`<b style="color:var(--text)">${n}</b> luminaria${n>1?'s':''} ${conApi?`pendiente${n>1?'s':''} de enviar a la planilla${sincronizando?' (enviando…)':''}`:`con asignación nueva (pendiente${n>1?'s':''} de pasar a la planilla)`}.`
+    :(conApi?'Todo guardado en la planilla.':'Sin asignaciones nuevas.');
+  document.getElementById('apiEstado').innerHTML=conApi?'<span style="color:#4ade80">● Conectada con Apps Script</span>':'<span style="color:#ffb4a8">● Sin conexión directa</span> (se usa el CSV)';
+  document.getElementById('btnEnviar').style.display=conApi&&n?'':'none';
 }
 const esLuminaria=d=>tipoKey(d.tipo)==='lampara';
 // Menú contextual (botón derecho)
@@ -2202,8 +2303,14 @@ document.addEventListener('mousedown',e=>{ if(!e.target.closest('#ctxMenu')) cer
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ cerrarCtx(); if(!document.getElementById('asigGate').classList.contains('hidden')) asigCerrar(); } });
 // Diálogo de asignación
 let asigPendiente=null;
-function asigAbrir(){
+async function asigAbrir(){
   const obj=ctxObjetivo; if(!obj.length) return;
+  const tok=tokenActual();
+  if(apiUrl()&&tok&&navigator.onLine){                // trae lo que tiene la planilla AHORA (otra persona pudo cargar algo)
+    toast('Consultando la planilla…',2000);
+    try{ const r=await api({action:'consultar',token:tok,ids:obj.map(x=>x.id).filter(Boolean)},{timeout:20000});
+      Object.entries(r.vals||{}).forEach(([id,v])=>setTC(id,v[0],v[1])); }catch(e){}
+  }
   const tabs=new Set(obj.map(x=>asigDe(x).tab)), cirs=new Set(obj.map(x=>asigDe(x).cir));
   document.getElementById('asigSub').textContent=`${obj.length} luminaria${obj.length>1?'s':''}: ${obj.slice(0,4).map(x=>'Nº '+x.serie).join(', ')}${obj.length>4?'…':''}`;
   document.getElementById('asigTab').value=tabs.size===1?[...tabs][0]:'';      // si todas comparten valor, se propone
@@ -2253,7 +2360,8 @@ function asigAplicar(reemplazar){
   });
   guardarAsig(); asigCerrar();
   if(etqMain) etqMain.setItems(equiposVisibles());
-  toast(`✓ Tablero/circuito asignado a ${n} luminaria${n!==1?'s':''}${saltadas?` · ${saltadas} sin cambios`:''}`,4000);
+  toast(`✓ Tablero/circuito asignado a ${n} luminaria${n!==1?'s':''}${saltadas?` · ${saltadas} sin cambios`:''}${apiUrl()?' · enviando a la planilla…':''}`,4000);
+  sincronizarAsig(false);
 }
 function asigQuitar(){
   const obj=ctxObjetivo.filter(x=>ASIG[claveEq(x)]); if(!obj.length) return;
