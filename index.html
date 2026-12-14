@@ -277,6 +277,9 @@ html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFo
 }
 .wc-net-btn:hover{border-color:var(--orange);color:var(--orange)}
 .wc-net-btn:disabled{opacity:.4;cursor:default}
+.wc-err{font-size:12px;color:#ffb4a8;background:rgba(211,47,47,.12);border:1px solid rgba(211,47,47,.45);border-radius:6px;padding:8px 10px;margin:12px 0 0;text-align:left;line-height:1.45}
+.wc-err:empty{display:none}
+.wc-link{background:none;border:0;color:var(--orange);font-size:12px;text-decoration:underline;cursor:pointer;margin-top:10px}
 .wc-steps{font-size:11px;color:var(--muted);margin-top:14px;text-align:left;line-height:1.7}
 .wc-steps b{color:var(--text)}
 .wc-spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--orange);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:4px}
@@ -493,6 +496,20 @@ body.base-claro .leaflet-control-attribution{background:rgba(255,255,255,.8)!imp
 .lbl-dark .eq-lbl{background:rgba(10,25,41,.88);color:#e8eef5;border-color:#E87D2B88;box-shadow:0 1px 3px rgba(0,0,0,.6)}
 .lbl-dark .eq-lbl .s{color:#FFB070}
 
+/* SELECCIÓN (Shift+clic / Shift+arrastrar) */
+.mk{line-height:0;border-radius:50%}
+.mk.sel{box-shadow:0 0 0 3px #fff,0 0 0 6px #2F6FDE,0 0 10px 6px rgba(47,111,222,.55)}
+#selBar{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;z-index:1001;display:none;align-items:center;gap:8px;
+  background:#16306a;border:1px solid #4C7FE8;color:#fff;border-radius:22px;padding:5px 6px 5px 14px;font-size:13px;font-weight:700;
+  box-shadow:0 2px 12px rgba(0,0,0,.45);white-space:nowrap}
+#selBar.on{display:flex}
+#selBar button{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font-weight:700;font-size:12px;cursor:pointer}
+#selBar button.go{background:#2F6FDE;border-color:#2F6FDE}
+body.trillada #selBar{display:none}
+#selBox{position:absolute;border:2px dashed #2F6FDE;background:rgba(47,111,222,.12);z-index:800;pointer-events:none}
+@media(max-width:500px){#selBar{bottom:76px}}
+#pvSelWrap{display:none}#pvSelWrap.on{display:flex}
+
 /* PREVISUALIZACIÓN / IMPRESIÓN */
 #pv{position:fixed;inset:0;z-index:5000;background:#525b66;display:none;flex-direction:column}
 #pv.open{display:flex}
@@ -549,7 +566,6 @@ body.base-claro .leaflet-control-attribution{background:rgba(255,255,255,.8)!imp
 }
 </style>
 <link rel="preconnect" href="https://docs.google.com" crossorigin>
-<link rel="preconnect" href="https://a.basemaps.cartocdn.com">
 <link rel="preconnect" href="https://a.tile.openstreetmap.org">
 </head>
 <body>
@@ -602,6 +618,8 @@ body.base-claro .leaflet-control-attribution{background:rgba(255,255,255,.8)!imp
   <button class="wc-net-btn" id="wc-net-btn" onclick="intentarDescargaRed()">
     Intentar descargar de Google Sheets
   </button>
+  <div class="wc-err" id="wc-err"></div>
+  <button class="wc-link" type="button" onclick="configurarEnlace()">Usar el enlace “Publicar en la Web” (CSV)…</button>
   <div class="wc-steps">
     <b>Cómo exportar el CSV:</b><br>
     En Google Sheets → Archivo → Descargar → CSV
@@ -736,6 +754,7 @@ body.base-claro .leaflet-control-attribution{background:rgba(255,255,255,.8)!imp
 <button id="locBtn" onclick="miUbicacion()" title="Mostrar mi ubicación"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button>
 
 <div id="trillBanner"><span id="trillTxt">RECORRIDA ACTIVA · ubicación en tiempo real · radio 200 m</span><button onclick="toggleTrillada()">✕ Terminar</button></div>
+<div id="selBar"><span id="selTxt"></span><button class="go" onclick="abrirPreview()">🖨 Previsualizar selección</button><button onclick="limpiarSel()">✕ Limpiar</button></div>
 <button id="histTab" onclick="abrirHistorial()">📋 Historial <span class="n" id="histN">0</span></button>
 <div id="histPanel">
   <header>
@@ -759,6 +778,7 @@ body.base-claro .leaflet-control-attribution{background:rgba(255,255,255,.8)!imp
     </div>
     <label class="chk"><input type="checkbox" id="pvSerie" onchange="pvLbl()">Nº de serie</label>
     <label class="chk"><input type="checkbox" id="pvUbic" onchange="pvLbl()">Ubicación</label>
+    <label class="chk" id="pvSelWrap"><input type="checkbox" id="pvSoloSel" checked onchange="pvPuntos();pvRender(true)"><span id="pvSelTxt">Solo selección</span></label>
     <label class="chk"><input type="checkbox" id="pvRadio" checked onchange="pvSet({})">Radio</label>
     <label class="chk"><input type="checkbox" id="pvLista" onchange="pvSet({})">Listado</label>
     <button class="tb-btn" type="button" onclick="pvFit()" title="Volver a centrar el mapa en los puntos">⌖ Centrar puntos</button>
@@ -879,17 +899,17 @@ function initMap(){
   map.on('click',onMapClick);
   actualizarHistN();
   initSectores();
+  initSeleccionCaja();
 }
 
 // ── MAPA BASE (Oscuro / Claro / Calles) ──────────────────────────────────
 const OSM_URL='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const BASES={
-  oscuro:{url:OSM_URL,dark:true, opt:{maxZoom:19,attribution:'© OpenStreetMap'}},
-  claro: {url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-          opt:{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}},
-  calles:{url:OSM_URL,opt:{maxZoom:19,attribution:'© OpenStreetMap'}}
+  oscuro:{url:OSM_URL,dark:true,filter:'invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.88) saturate(0.4)',opt:{maxZoom:19,attribution:'© OpenStreetMap'}},
+  // Claro: el mismo OpenStreetMap (sin API key) en grises suaves, para que resalten los puntos al imprimir
+  claro: {url:OSM_URL,filter:'grayscale(1) brightness(1.06) contrast(0.9)',opt:{maxZoom:19,attribution:'© OpenStreetMap'}},
+  calles:{url:OSM_URL,filter:'',opt:{maxZoom:19,attribution:'© OpenStreetMap'}}
 };
-const DARK_FILTER='invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.88) saturate(0.4)';
 let baseLayer=null, baseActual='oscuro';
 function leerPref(k,def){try{const v=localStorage.getItem('autotrol_alumbrado_'+k);return v==null?def:v;}catch(e){return def;}}
 function guardarPref(k,v){try{localStorage.setItem('autotrol_alumbrado_'+k,v);}catch(e){}}
@@ -899,7 +919,7 @@ function setBase(k){
   baseActual=k; guardarPref('base',k);
   if(baseLayer) map.removeLayer(baseLayer);
   baseLayer=crearBase(k).addTo(map);
-  const tp=map.getPane('tilePane'); if(tp) tp.style.filter=BASES[k].dark?DARK_FILTER:'';
+  const tp=map.getPane('tilePane'); if(tp) tp.style.filter=BASES[k].filter||'';
   document.body.classList.toggle('base-claro',!BASES[k].dark);
   map.getContainer().classList.toggle('lbl-dark',!!BASES[k].dark);
   document.querySelectorAll('#baseSeg button').forEach(b=>b.classList.toggle('on',b.dataset.b===k));
@@ -1096,6 +1116,37 @@ function pedirAlmacenamientoPersistente(){
 //    o tiene más de CACHE_TTL, se empieza a descargar la planilla en segundo plano.
 // 2) Al ingresar, los equipos se muestran al instante desde la copia; si había una descarga en curso,
 //    los datos nuevos reemplazan a los anteriores cuando terminan de llegar.
+// Enlace alternativo opcional: Archivo → Compartir → Publicar en la Web → CSV (se guarda en este dispositivo)
+function csvUrls(){ const alt=leerPref('csvUrl',''); return alt?[alt,...CSV_URLS]:CSV_URLS; }
+function normalizarEnlaceCSV(u){
+  u=String(u||'').trim(); if(!u) return '';
+  if(!/^https:\/\/docs\.google\.com\/spreadsheets\//.test(u)) return null;
+  let m=u.match(/\/spreadsheets\/d\/e\/([\w-]+)\//);                 // publicado: .../d/e/2PACX.../pub...
+  if(m){ const g=(u.match(/[?&#]gid=(\d+)/)||[])[1]; return `https://docs.google.com/spreadsheets/d/e/${m[1]}/pub?output=csv${g?'&gid='+g:''}&single=true`; }
+  m=u.match(/\/spreadsheets\/d\/([\w-]+)/);                          // enlace común: .../d/ID/edit#gid=...
+  if(m){ const g=(u.match(/[?&#]gid=(\d+)/)||[])[1]||GID; return `https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv&gid=${g}`; }
+  return null;
+}
+function configurarEnlace(){
+  const act=leerPref('csvUrl','');
+  const v=prompt('Pegá el enlace de "Publicar en la Web" (formato CSV) o el enlace de la planilla.\nDejalo vacío para volver al enlace original.',act);
+  if(v===null) return;
+  const n=normalizarEnlaceCSV(v);
+  if(n===null){ toast('El enlace tiene que ser de Google Sheets (docs.google.com/spreadsheets/…)',5000); return; }
+  guardarPref('csvUrl',n);
+  toast(n?'Enlace guardado. Descargando…':'Se volvió al enlace original');
+  intentarDescargaRed(false);
+}
+// Explica por qué falló la descarga
+function motivoError(e){
+  if(!navigator.onLine) return 'El dispositivo no tiene conexión a internet.';
+  if(e&&e.name==='AbortError') return 'Google tardó demasiado en responder. Probá de nuevo en un rato.';
+  if(e&&(e.privada||e instanceof TypeError))
+    return 'Google no deja leer la planilla porque es PRIVADA. Pedile al dueño que la comparta como «Cualquier persona con el enlace · Lector», o que la publique en la Web como CSV y pegá ese enlace abajo.';
+  if(e&&/HTTP (401|403|404)/.test(e.message)) return 'Google respondió '+e.message+': la planilla no existe o no está compartida públicamente.';
+  return 'No se pudo descargar la planilla ('+((e&&e.message)||'error desconocido')+').';
+}
+let ultimoErrorDescarga='';
 let descargaEnCurso=null;          // promesa de la descarga de la planilla (una sola a la vez)
 let cacheInfo=null;                // {arr,ts} leído al iniciar
 let appLista=false;                // true después del login
@@ -1109,7 +1160,7 @@ function descargarPlanilla(){
   if(descargaEnCurso) return descargaEnCurso;
   descargaEnCurso=(async()=>{
     let ultimoErr=null;
-    for(const u of CSV_URLS){
+    for(const u of csvUrls()){
       try{
         const ctrl=new AbortController();
         const tid=setTimeout(()=>ctrl.abort(),60000);
@@ -1117,18 +1168,21 @@ function descargarPlanilla(){
         if(!resp.ok){clearTimeout(tid);throw new Error('HTTP '+resp.status);}
         const text=await leerCSVconProgreso(resp);
         clearTimeout(tid);
-        if(text.trim().startsWith('<')) throw new Error('La planilla no es pública');
+        if(text.trim().startsWith('<')){ const er=new Error('La planilla no es pública'); er.privada=true; throw er; }
         const parsed=parseCSV(text);
         if(parsed.length===0) throw new Error('Sin datos');
         await guardarEnCache(parsed);
         cacheInfo={arr:parsed,ts:Date.now()};
         if(appLista) aplicarDatos(parsed,true);
+        ultimoErrorDescarga=''; document.getElementById('wc-err').textContent='';
         return parsed;
-      }catch(e){ ultimoErr=e; }
+      }catch(e){ if(!ultimoErr||!(ultimoErr.privada||ultimoErr instanceof TypeError)) ultimoErr=e; }
     }
+    ultimoErrorDescarga=motivoError(ultimoErr);
+    document.getElementById('wc-err').textContent=ultimoErrorDescarga;
     throw ultimoErr||new Error('Sin conexión');
   })();
-  descargaEnCurso.finally(()=>{ descargaEnCurso=null; });
+  descargaEnCurso.finally(()=>{ descargaEnCurso=null; }).catch(()=>{});
   return descargaEnCurso;
 }
 
@@ -1145,6 +1199,9 @@ async function cargarDatos(){
   if(c && !datos.length){
     aplicarDatos(c.arr,false);
     toast(`${datos.length.toLocaleString()} equipos listos`);
+    const dp=descargaEnCurso;                // actualización en segundo plano: avisar si falla
+    if(dp) dp.catch(()=>{ const f=new Date(c.ts), p2=n=>String(n).padStart(2,'0');
+      toast(`No se pudo actualizar desde Google. Se usan los datos guardados el ${p2(f.getDate())}/${p2(f.getMonth()+1)} ${p2(f.getHours())}:${p2(f.getMinutes())}.`,7000); });
     return;                                // si estaba vieja, la descarga ya corre en segundo plano
   }
   if(datos.length) return;
@@ -1157,7 +1214,7 @@ async function cargarDatos(){
     toast(`✓ ${datos.length.toLocaleString()} equipos descargados y guardados en el dispositivo`);
   }catch(e){
     mostrarWelcome();
-    toast('No se pudo descargar automáticamente. Probá con el botón o cargá un archivo.',5000);
+    toast('No se pudo descargar la planilla de Google. Mirá el detalle en la tarjeta.',5000);
   }finally{
     setLoading(false); document.getElementById('loading').classList.remove('big');
   }
@@ -1190,7 +1247,8 @@ async function intentarDescargaRed(silent){
     aplicarDatos(arr,false);
     toast(`✓ ${datos.length.toLocaleString()} equipos descargados y guardados`);
   }catch(e){
-    toast(silent?'No se pudo descargar automáticamente. Probá con el botón o cargá un archivo.':'No se pudo conectar. Verificá que la planilla sea pública.',5000);
+    mostrarWelcome();
+    toast(ultimoErrorDescarga||'No se pudo descargar la planilla.',6000);
   }finally{
     setLoading(false);
     document.getElementById('loading').classList.remove('big');
@@ -1219,7 +1277,9 @@ function cargarDesdeArchivo(input){
 
 function mostrarWelcome(){ document.getElementById('welcomeCard').classList.remove('hidden'); }
 function ocultarWelcome(){ document.getElementById('welcomeCard').classList.add('hidden'); }
+let datosRef=null;
 function actualizarBadge(){
+  if(datosRef!==datos){ datosRef=datos; datos.forEach((d,i)=>{d._k=i;}); SEL.clear(); actualizarSelUI(); }
   document.getElementById('uploadBtn').style.display=datos.length?'none':'';
   construirClasificaciones(); if(ultimo) renderResultado();
   if(datos.length>0) document.getElementById('count-badge').textContent=`${datos.length.toLocaleString()} equipos`;
@@ -1292,10 +1352,10 @@ function shapeSVG(shape,color,size){
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${el}</svg>`;
 }
 
-function makeIcon(tipo,clasif){
+function makeIcon(tipo,clasif,sel){
   const color=TIPO_COLOR[tipoKey(tipo)];
   const sz=17;
-  return L.divIcon({html:shapeSVG(shapeOf(clasif),color,sz),iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],className:'',popupAnchor:[0,-sz/2]});
+  return L.divIcon({html:`<div class="mk${sel?' sel':''}">${shapeSVG(shapeOf(clasif),color,sz)}</div>`,iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],className:'',popupAnchor:[0,-sz/2]});
 }
 
 const COPY_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 4h7l3 3v3"/><path d="M5 8l3-3v3H5v10h3"/><path d="M10 11h6l3 3v7H10z"/><path d="M16 11v3h3"/></svg>';
@@ -1527,8 +1587,10 @@ function ejecutarBusqueda(lat,lon,radio,label,opt){
 }
 
 // Pinta el último resultado respetando filtros de Tipo (capas) y Clasificación
+let marcadores=[];
 function renderResultado(){
   Object.values(layers).forEach(l=>l.clearLayers());
+  marcadores=[];
   contadores={lampara:0,columna:0,tablero:0,transversal:0,other:0};
   const cCl={};
   let visibles=0;
@@ -1539,8 +1601,14 @@ function renderResultado(){
       if(clasifOculta.has(cn)) continue;
       const tk=tipoKey(d.tipo);
       contadores[tk]++; visibles++;
-      const m=L.marker([d.lat,d.lon],{icon:makeIcon(d.tipo,d.clasif)});
+      const m=L.marker([d.lat,d.lon],{icon:makeIcon(d.tipo,d.clasif,SEL.has(d._k)),zIndexOffset:SEL.has(d._k)?500:0});
       m.bindPopup(()=>makePopup(d),{className:'autotrol-popup',maxWidth:300,minWidth:trilladaOn?250:0,autoPan:false});
+      m.off('click',m._openPopup,m);                       // el popup se abre solo con clic sin Shift
+      m.on('click',e=>{
+        if(e.originalEvent&&e.originalEvent.shiftKey&&!trilladaOn){ toggleSel(d); return; }
+        m.openPopup();
+      });
+      m._eq=d; marcadores.push(m);
       layers[tk].addLayer(m);
     }
     document.getElementById('count-badge').textContent=`${visibles.toLocaleString()} de ${ultimo.dentro.length.toLocaleString()} equipos`;
@@ -1932,6 +2000,7 @@ let lastPopupClose=0;
 function onMapClick(e){
   // Un clic en el mapa posiciona el punto directamente (sin activar ningún modo)
   if(Date.now()-lastPopupClose<250) return;   // el clic que solo cierra un popup no mueve el punto
+  if((e.originalEvent&&e.originalEvent.shiftKey)||Date.now()-ultimoArrastre<300) return;   // Shift se usa para seleccionar
   if(trilladaOn) return;
   if(!datos.length){mostrarWelcome();return;}
   document.getElementById('addr-input').value='';
@@ -1946,17 +2015,89 @@ document.getElementById('radius-input').addEventListener('input',()=>{
 });
 
 
+// ── SELECCIÓN DE PUNTOS (Shift+clic / Shift+arrastrar) ────────────────────
+// Shift+clic en un punto lo agrega o lo quita. Shift+arrastrar dibuja un rectángulo y agrega
+// todos los puntos visibles que quedan adentro. La selección se mantiene entre búsquedas.
+const SEL=new Map();                       // _k → equipo
+// Shift+clic toma todos los equipos del mismo punto (lámpara + columna del mismo poste)
+function toggleSel(d){
+  const k=d.lat.toFixed(6)+','+d.lon.toFixed(6);
+  const grupo=marcadores.map(m=>m._eq).filter(x=>x.lat.toFixed(6)+','+x.lon.toFixed(6)===k);
+  if(!grupo.length) grupo.push(d);
+  const quitar=grupo.every(x=>SEL.has(x._k));
+  grupo.forEach(x=>{ if(quitar) SEL.delete(x._k); else SEL.set(x._k,x); });
+  refrescarMarcadores(grupo.map(x=>x._k)); actualizarSelUI();
+  toast(quitar?`Quitado de la selección (${SEL.size})`:`${grupo.length>1?grupo.length+' equipos agregados':'Agregado'} a la selección (${SEL.size})`,1800);
+}
+function limpiarSel(){ const ks=[...SEL.keys()]; SEL.clear(); refrescarMarcadores(ks); actualizarSelUI(); }
+function refrescarMarcadores(ks){
+  const set=new Set(ks);
+  marcadores.forEach(m=>{ if(set.has(m._eq._k)){ const on=SEL.has(m._eq._k); m.setIcon(makeIcon(m._eq.tipo,m._eq.clasif,on)); m.setZIndexOffset(on?500:0); } });
+}
+function actualizarSelUI(){
+  const n=SEL.size, bar=document.getElementById('selBar');
+  if(!bar) return;
+  bar.classList.toggle('on',n>0);
+  document.getElementById('selTxt').textContent=`${n} seleccionado${n===1?'':'s'}`;
+}
+function initSeleccionCaja(){
+  map.boxZoom.disable();                   // Shift+arrastrar ya no hace zoom: selecciona
+  const cont=map.getContainer();
+  let ini=null, caja=null;
+  const pos=e=>{ const r=cont.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; };
+  cont.addEventListener('mousedown',e=>{
+    if(!e.shiftKey||e.button!==0||trilladaOn||!ultimo) return;
+    e.stopPropagation(); e.preventDefault();          // evita que el mapa se arrastre
+    ini=pos(e);
+    const mover=ev=>{
+      const p=pos(ev), w=Math.abs(p.x-ini.x), h=Math.abs(p.y-ini.y);
+      if(!caja&&w+h<5) return;
+      if(!caja){ caja=document.createElement('div'); caja.id='selBox'; cont.appendChild(caja); }
+      Object.assign(caja.style,{left:Math.min(p.x,ini.x)+'px',top:Math.min(p.y,ini.y)+'px',width:w+'px',height:h+'px'});
+    };
+    const soltar=ev=>{
+      document.removeEventListener('mousemove',mover); document.removeEventListener('mouseup',soltar);
+      if(caja){
+        const p=pos(ev), x0=Math.min(p.x,ini.x), x1=Math.max(p.x,ini.x), y0=Math.min(p.y,ini.y), y1=Math.max(p.y,ini.y);
+        caja.remove(); caja=null;
+        const ks=[];
+        marcadores.forEach(m=>{ const q=map.latLngToContainerPoint(m.getLatLng());
+          if(q.x>=x0&&q.x<=x1&&q.y>=y0&&q.y<=y1&&!SEL.has(m._eq._k)){ SEL.set(m._eq._k,m._eq); ks.push(m._eq._k); } });
+        refrescarMarcadores(ks); actualizarSelUI();
+        toast(ks.length?`+${ks.length} equipo${ks.length>1?'s':''} seleccionado${ks.length>1?'s':''} (${SEL.size} en total)`:'No hay puntos nuevos en el recuadro');
+        ultimoArrastre=Date.now();
+      }
+      ini=null;
+    };
+    document.addEventListener('mousemove',mover); document.addEventListener('mouseup',soltar);
+  },true);
+}
+let ultimoArrastre=0;
+
 // ── PREVISUALIZAR / IMPRIMIR / PDF ────────────────────────────────────────
 // Arma una hoja A4 real (en mm) con encabezado, mapa centrado en los equipos destacados y leyenda.
 // En pantalla la hoja se muestra reducida; al imprimir sale a tamaño real. Para PDF: elegir
 // "Guardar como PDF" en el diálogo de impresión de Chrome.
 const PV={map:null,base:null,etq:null,ori:'land',baseK:'claro',tilesOk:true,pts:[]};
+// Puntos de la hoja: la selección (si hay y está marcado "Solo selección") o los visibles del último resultado
+function pvPuntos(){
+  const usarSel=SEL.size>0&&document.getElementById('pvSoloSel').checked;
+  let pts;
+  if(usarSel){
+    pts=[...SEL.values()].map(d=>Object.assign({},d,{dist:ultimo?haversine(ultimo.lat,ultimo.lon,d.lat,d.lon):0}));
+    pts.sort((a,b)=>a.dist-b.dist);
+  } else pts=equiposVisibles();
+  PV.pts=pts; PV.sel=usarSel;
+  return pts;
+}
 function abrirPreview(){
-  if(!ultimo){ toast('Primero buscá equipos (dirección, clic en el mapa o mi ubicación)',4000); return; }
-  const pts=equiposVisibles();
+  if(!ultimo&&!SEL.size){ toast('Primero buscá equipos (dirección, clic en el mapa o mi ubicación)',4000); return; }
+  document.getElementById('pvSoloSel').checked=SEL.size>0;
+  document.getElementById('pvSelWrap').classList.toggle('on',SEL.size>0);
+  document.getElementById('pvSelTxt').textContent=`Solo selección (${SEL.size})`;
+  const pts=pvPuntos();
   if(!pts.length){ toast('No hay equipos visibles con los filtros actuales',4000); return; }
   document.querySelectorAll('#searchbar .dd').forEach(d=>d.classList.add('collapsed'));
-  PV.pts=pts;
   PV.ori=leerPref('pvOri','land'); PV.baseK=leerPref('pvBase','claro');
   document.getElementById('pvSerie').checked=document.getElementById('lblSerie').checked;
   document.getElementById('pvUbic').checked=document.getElementById('lblUbic').checked;
@@ -1978,7 +2119,7 @@ function pvLbl(){ if(PV.etq) PV.etq.draw(); }
 function pvFit(){
   if(!PV.map) return;
   const b=L.latLngBounds(PV.pts.map(d=>[d.lat,d.lon]));
-  if(document.getElementById('pvRadio').checked&&PV.pts.length<2) b.extend(L.latLng(ultimo.lat,ultimo.lon));
+  if(ultimo&&!PV.sel&&document.getElementById('pvRadio').checked&&PV.pts.length<2) b.extend(L.latLng(ultimo.lat,ultimo.lon));
   if(b.getNorthEast().equals(b.getSouthWest())) PV.map.setView(b.getCenter(),18);
   else PV.map.fitBounds(b,{padding:[34,34],maxZoom:19});
 }
@@ -1998,12 +2139,13 @@ function pvRender(fit,keep){
   const leyT=Object.keys(TL).filter(k=>cT[k]).map(k=>`<span class="it"><span style="display:inline-block;width:3.2mm;height:3.2mm;border-radius:50%;background:${TIPO_COLOR[k]};border:1px solid #333"></span>${TL[k]}: <b>${cT[k]}</b></span>`).join('');
   const leyC=Object.keys(cC).sort((a,b)=>a.localeCompare(b,'es')).map(n=>`<span class="it">${shapeSVG(clasifShape[n]||'circle','#8a96a3',12)}${esc(n)}: <b>${cC[n]}</b></span>`).join('');
   const logo=document.getElementById('header-logo').src;
-  const lbl=String(ultimo.label||'').replace(/"/g,'');
+  const lbl=PV.sel?`Selección de ${pts.length} equipo${pts.length===1?'':'s'}`:String(ultimo.label||'').replace(/"/g,'');
+  const radioTxt=(!PV.sel&&ultimo)?` · Radio ${ultimo.radio} m`:'';
   const usuario=Auth.user?`<br>Usuario: ${esc(Auth.user)}`:'';
   let html=`<div class="pv-page pv-${ori}" id="pv-page1">
     <div class="pv-head"><img src="${logo}" alt="AUTOTROL">
       <div class="t"><b>ALUMBRADO ROSARIO · Equipamiento</b>
-        <span>Búsqueda: ${esc(lbl)} · Radio ${ultimo.radio} m${subz.size?` · Subzona${subz.size>1?'s':''} ${esc([...subz].sort().join(', '))}`:''}</span></div>
+        <span>${PV.sel?'':'Búsqueda: '}${esc(lbl)}${radioTxt}${subz.size?` · Subzona${subz.size>1?'s':''} ${esc([...subz].sort().join(', '))}`:''}</span></div>
       <div class="m"><b>${pts.length.toLocaleString()} equipo${pts.length===1?'':'s'}</b><br>${fecha}${usuario}</div></div>
     <div id="pv-map"></div>
     <div class="pv-foot">${leyT}${leyC?'<span class="sep"></span>'+leyC:''}</div>
@@ -2011,7 +2153,7 @@ function pvRender(fit,keep){
   if(document.getElementById('pvLista').checked){
     const filas=pts.map((d,i)=>{ const o=sectorDe(d.lat,d.lon);
       return `<tr><td class="n">${i+1}</td><td>${esc(d.serie)}</td><td>${esc(d.tipo)}</td><td>${esc(clasifName(d.clasif))}</td><td>${esc(d.calle)}</td><td class="n">${esc(d.altura)}</td><td>${esc(d.letra||'')}</td><td>${esc(bisTxt(d.bis))}</td><td>${o?esc(o.sz):''}</td><td class="n">${Math.round(d.dist||0)}</td></tr>`; }).join('');
-    html+=`<div class="pv-page pv-list pv-${ori}"><h4>Listado de equipos · ${esc(lbl)} · Radio ${ultimo.radio} m · ${fecha}</h4>
+    html+=`<div class="pv-page pv-list pv-${ori}"><h4>Listado de equipos · ${esc(lbl)}${radioTxt} · ${fecha}</h4>
       <table><thead><tr><th>#</th><th>Nº de serie</th><th>Tipo</th><th>Clasificación</th><th>Calle</th><th>Altura</th><th>Letra</th><th>Bis</th><th>Subzona</th><th>Dist. (m)</th></tr></thead><tbody>${filas}</tbody></table></div>`;
   }
   document.getElementById('pv-pages').innerHTML=html;
@@ -2025,11 +2167,11 @@ function pvRender(fit,keep){
   PV.tilesOk=false;
   PV.base=crearBase(PV.baseK).addTo(m);
   PV.base.on('loading',()=>{PV.tilesOk=false;}); PV.base.on('load',()=>{PV.tilesOk=true;});
-  m.getPane('tilePane').style.filter=b.dark?DARK_FILTER:'';
+  m.getPane('tilePane').style.filter=b.filter||'';
   m.getContainer().classList.toggle('dark-base',!!b.dark);
   m.getContainer().classList.toggle('lbl-dark',!!b.dark);
   if(document.querySelector('#lr-sectores input').checked) SECTORES.forEach(o=>o.p.forEach(poly=>L.polygon(poly,{color:'#E53935',weight:1.2,opacity:.8,fill:false,dashArray:'5 4',interactive:false}).addTo(m)));
-  if(document.getElementById('pvRadio').checked){
+  if(ultimo&&!PV.sel&&document.getElementById('pvRadio').checked){
     L.circle([ultimo.lat,ultimo.lon],{radius:ultimo.radio,color:'#E87D2B',weight:1.6,dashArray:'6 5',fillColor:'#E87D2B',fillOpacity:.04,interactive:false}).addTo(m);
     L.circleMarker([ultimo.lat,ultimo.lon],{radius:4,color:'#fff',weight:2,fillColor:'#E87D2B',fillOpacity:1,interactive:false}).addTo(m);
   }
@@ -2073,7 +2215,7 @@ async function pvImprimir(){
   }
   const nw=new Date(), p2=n=>String(n).padStart(2,'0');
   const t0=document.title;
-  document.title=`Mapa equipamiento ${String(ultimo.label||'').replace(/["\/\\:*?<>|]/g,'').trim()} ${nw.getFullYear()}-${p2(nw.getMonth()+1)}-${p2(nw.getDate())}`;
+  document.title=`Mapa equipamiento ${PV.sel?'seleccion':String((ultimo&&ultimo.label)||'').replace(/["\/\\:*?<>|]/g,'').trim()} ${nw.getFullYear()}-${p2(nw.getMonth()+1)}-${p2(nw.getDate())}`;
   window.addEventListener('afterprint',()=>{ document.title=t0; },{once:true});
   setTimeout(()=>window.print(),80);
 }
