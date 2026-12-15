@@ -508,7 +508,7 @@ body.base-claro .leaflet-control-attribution{background:rgba(255,255,255,.8)!imp
 body.trillada #selBar{display:none}
 #selBox{position:absolute;border:2px dashed #2F6FDE;background:rgba(47,111,222,.12);z-index:800;pointer-events:none}
 @media(max-width:500px){#selBar{bottom:76px}}
-#pvSelWrap{display:none}#pvSelWrap.on{display:flex}
+#pv-bar #pvSelWrap{display:none}#pv-bar #pvSelWrap.on{display:flex}
 
 /* MENÚ CONTEXTUAL + ASIGNACIÓN TABLERO/CIRCUITO (Admin) */
 #ctxMenu{position:fixed;z-index:7000;min-width:250px;background:#16222f;border:1px solid var(--border);border-radius:8px;padding:4px;
@@ -683,7 +683,7 @@ body.trillada #selBar{display:none}
   <!-- Derecha -->
   <div id="header-right">
     <div id="header-version">
-      <strong>Versión 1.5</strong>
+      <strong>Versión 1.7</strong>
       <span>Martin Cipriani</span>
       <span id="userTag"></span>
     </div>
@@ -845,7 +845,7 @@ body.trillada #selBar{display:none}
     <label class="chk"><input type="checkbox" id="pvSerie" onchange="pvLbl()">Nº de serie</label>
     <label class="chk"><input type="checkbox" id="pvUbic" onchange="pvLbl()">Ubicación</label>
     <label class="chk" id="pvSelWrap"><input type="checkbox" id="pvSoloSel" checked onchange="pvPuntos();pvRender(true)"><span id="pvSelTxt">Solo selección</span></label>
-    <label class="chk"><input type="checkbox" id="pvRadio" checked onchange="pvSet({})">Radio</label>
+    <label class="chk"><input type="checkbox" id="pvRadio" checked onchange="pvSet({})">Radio / sector</label>
     <label class="chk"><input type="checkbox" id="pvLista" onchange="pvSet({})">Listado</label>
     <span id="pvOtWrap"><input class="txt" id="pvTarea" placeholder="Tipo de tarea" maxlength="80" oninput="pvOt()"><input class="txt" id="pvTecnico" placeholder="Técnico asignado" maxlength="60" oninput="pvOt()"></span>
     <button class="tb-btn" type="button" onclick="pvFit()" title="Volver a centrar el mapa en los puntos">⌖ Centrar puntos</button>
@@ -1082,9 +1082,11 @@ function toggleCapa(cb){
 }
 function tipoVisible(tk){ const cb=document.querySelector(`#layerPanel input[data-tipo="${tk}"]`); return !cb||cb.checked; }
 // Equipos del último resultado que se ven con los filtros actuales (Capas + Clasificación)
+// Un equipo pasa si su capa (Lámpara, Columna, …) y su clasificación están marcadas
+function pasaFiltros(d){ return !clasifOculta.has(clasifName(d.clasif))&&tipoVisible(tipoKey(d.tipo)); }
 function equiposVisibles(){
   if(!ultimo) return [];
-  return ultimo.dentro.filter(d=>!clasifOculta.has(clasifName(d.clasif))&&tipoVisible(tipoKey(d.tipo)));
+  return ultimo.dentro.filter(pasaFiltros);
 }
 
 // ── CSV PARSER ─────────────────────────────────────────────────────────────
@@ -1708,6 +1710,7 @@ function ejecutarBusqueda(lat,lon,radio,label,opt){
   ultimo={lat,lon,radio,label,dentro};
   if(!opt.noPin){ponerPin(lat,lon);} else if(searchMarker){map.removeLayer(searchMarker);searchMarker=null;}
   if(radiusCircle){map.removeLayer(radiusCircle);radiusCircle=null;}
+  if(sectorHL){map.removeLayer(sectorHL);sectorHL=null;}
   radiusCircle=L.circle([lat,lon],{radius:radio,color:'#E87D2B',weight:1.5,fillColor:'#E87D2B',fillOpacity:0.06,interactive:false}).addTo(map);
   if(opt.fit) map.fitBounds(radiusCircle.getBounds(),{padding:[20,20],maxZoom:18});
   renderResultado();
@@ -2157,7 +2160,7 @@ function onMapClick(e){
 document.getElementById('radius-input').addEventListener('input',()=>{
   clearTimeout(radioTimer);
   radioTimer=setTimeout(()=>{
-    if(ultimo) ejecutarBusqueda(ultimo.lat,ultimo.lon,getRadio(),ultimo.label,{fit:true});
+    if(ultimo&&!ultimo.sector) ejecutarBusqueda(ultimo.lat,ultimo.lon,getRadio(),ultimo.label,{fit:true});
   },500);
 });
 
@@ -2169,7 +2172,7 @@ const SEL=new Map();                       // _k → equipo
 // Shift+clic toma todos los equipos del mismo punto (lámpara + columna del mismo poste)
 function toggleSel(d){
   const k=d.lat.toFixed(6)+','+d.lon.toFixed(6);
-  const grupo=marcadores.map(m=>m._eq).filter(x=>x.lat.toFixed(6)+','+x.lon.toFixed(6)===k);
+  const grupo=marcadores.map(m=>m._eq).filter(pasaFiltros).filter(x=>x.lat.toFixed(6)+','+x.lon.toFixed(6)===k);
   if(!grupo.length) grupo.push(d);
   const quitar=grupo.every(x=>SEL.has(x._k));
   grupo.forEach(x=>{ if(quitar) SEL.delete(x._k); else SEL.set(x._k,x); });
@@ -2209,7 +2212,7 @@ function initSeleccionCaja(){
         caja.remove(); caja=null;
         const ks=[];
         marcadores.forEach(m=>{ const q=map.latLngToContainerPoint(m.getLatLng());
-          if(q.x>=x0&&q.x<=x1&&q.y>=y0&&q.y<=y1&&!SEL.has(m._eq._k)){ SEL.set(m._eq._k,m._eq); ks.push(m._eq._k); } });
+          if(q.x>=x0&&q.x<=x1&&q.y>=y0&&q.y<=y1&&!SEL.has(m._eq._k)&&pasaFiltros(m._eq)){ SEL.set(m._eq._k,m._eq); ks.push(m._eq._k); } });
         refrescarMarcadores(ks); actualizarSelUI();
         toast(ks.length?`+${ks.length} equipo${ks.length>1?'s':''} seleccionado${ks.length>1?'s':''} (${SEL.size} en total)`:'No hay puntos nuevos en el recuadro');
         ultimoArrastre=Date.now();
@@ -2276,27 +2279,68 @@ function actualizarAsigUI(){
 const esLuminaria=d=>tipoKey(d.tipo)==='lampara';
 // Menú contextual (botón derecho)
 let ctxObjetivo=[];
+let ctxSector=null;
 function abrirCtx(ev,d){
-  if(!esAdmin()||trilladaOn) return;
+  if(trilladaOn) return;
   const oe=ev.originalEvent||ev; if(oe.preventDefault) oe.preventDefault();
-  // objetivo: las luminarias seleccionadas; si se hizo clic en una luminaria no seleccionada, solo esa (y las del mismo poste)
-  let obj=[...SEL.values()].filter(esLuminaria);
-  if(d&&!SEL.has(d._k)){
-    const k=d.lat.toFixed(6)+','+d.lon.toFixed(6);
-    obj=marcadores.map(m=>m._eq).filter(x=>esLuminaria(x)&&x.lat.toFixed(6)+','+x.lon.toFixed(6)===k);
+  const ll=ev.latlng||(d?{lat:d.lat,lng:d.lon}:null);
+  ctxSector=ll?sectorDe(ll.lat,ll.lng):null;
+  let html='';
+  if(ctxSector){
+    const o=ctxSector;
+    html+=`<div class="hd">Sector ${o.s} · Subzona ${esc(o.sz)} · Zona ${o.z}</div>
+      <button type="button" onclick="cerrarCtx();mostrarSector(ctxSector,true)">💡 Mostrar las luminarias del sector</button>
+      <button type="button" onclick="cerrarCtx();mostrarSector(ctxSector,false)">▦ Mostrar todos los equipos del sector</button>`;
   }
-  ctxObjetivo=obj;
-  const n=obj.length, otros=[...SEL.values()].filter(x=>!esLuminaria(x)).length;
-  const conVal=obj.filter(x=>{const a=asigDe(x);return a.tab||a.cir;}).length;
+  if(esAdmin()){
+    // objetivo: las luminarias seleccionadas; si se hizo clic en una luminaria no seleccionada, solo esa (y las del mismo poste)
+    let obj=[...SEL.values()].filter(esLuminaria).filter(pasaFiltros);
+    if(d&&!SEL.has(d._k)){
+      const k=d.lat.toFixed(6)+','+d.lon.toFixed(6);
+      obj=marcadores.map(m=>m._eq).filter(x=>esLuminaria(x)&&x.lat.toFixed(6)+','+x.lon.toFixed(6)===k);
+    }
+    ctxObjetivo=obj;
+    const n=obj.length, otros=[...SEL.values()].filter(x=>!esLuminaria(x)).length;
+    const conVal=obj.filter(x=>{const a=asigDe(x);return a.tab||a.cir;}).length;
+    html+=`<div class="hd"${ctxSector?' style="border-top:1px solid var(--border);margin-top:3px"':''}>${n?`${n} luminaria${n>1?'s':''}${conVal?` · ${conVal} ya con tablero/circuito`:''}`:'No hay luminarias seleccionadas'}${otros&&!d?`<br>${otros} equipo${otros>1?'s':''} que no son luminarias se ignoran`:''}</div>
+      <button type="button" ${n?'':'disabled'} onclick="cerrarCtx();asigAbrir()">🔌 Asignar tablero y circuito…</button>
+      <button type="button" ${conVal&&obj.some(x=>ASIG[claveEq(x)])?'':'disabled'} onclick="cerrarCtx();asigQuitar()">↺ Deshacer asignación nueva</button>
+      <button type="button" ${SEL.size?'':'disabled'} onclick="cerrarCtx();limpiarSel()">✕ Limpiar selección</button>
+      ${n?'':'<div class="hd" style="border:0;margin:0">Seleccioná luminarias con Shift + clic o Shift + arrastrar.</div>'}`;
+  }
+  if(!html) return;                                   // fuera de los sectores y sin perfil Admin: nada que ofrecer
   const m=document.getElementById('ctxMenu');
-  m.innerHTML=`<div class="hd">${n?`${n} luminaria${n>1?'s':''}${conVal?` · ${conVal} ya con tablero/circuito`:''}`:'No hay luminarias seleccionadas'}${otros&&!d?`<br>${otros} equipo${otros>1?'s':''} que no son luminarias se ignoran`:''}</div>
-    <button type="button" ${n?'':'disabled'} onclick="cerrarCtx();asigAbrir()">🔌 Asignar tablero y circuito…</button>
-    <button type="button" ${conVal&&obj.some(x=>ASIG[claveEq(x)])?'':'disabled'} onclick="cerrarCtx();asigQuitar()">↺ Deshacer asignación nueva</button>
-    <button type="button" ${SEL.size?'':'disabled'} onclick="cerrarCtx();limpiarSel()">✕ Limpiar selección</button>
-    ${n?'':'<div class="hd" style="border:0;margin:0">Seleccioná luminarias con Shift + clic o Shift + arrastrar.</div>'}`;
+  m.innerHTML=html;
   m.classList.add('on');
   const x=oe.clientX, y=oe.clientY, w=m.offsetWidth, h=m.offsetHeight;
   m.style.left=Math.min(x,innerWidth-w-8)+'px'; m.style.top=Math.min(y,innerHeight-h-8)+'px';
+}
+// Muestra los equipos que caen dentro del polígono del sector (reemplaza la búsqueda por radio)
+let sectorHL=null;
+function mostrarSector(o,soloLum){
+  if(!o) return;
+  if(!datos.length){ mostrarWelcome(); return; }
+  const [a,b,c,dd]=o.bb, cLat=(a+b)/2, cLon=(c+dd)/2;
+  const dentro=[];
+  for(const d of datos){
+    if(d.lat<a||d.lat>b||d.lon<c||d.lon>dd) continue;
+    if(soloLum&&!esLuminaria(d)) continue;
+    if(!o.p.some(poly=>puntoEnAnillo(d.lat,d.lon,poly[0]))) continue;
+    dentro.push(Object.assign({},d,{dist:haversine(cLat,cLon,d.lat,d.lon)}));
+  }
+  dentro.sort((x,y)=>(x.calle||'').localeCompare(y.calle||'','es')||(parseInt(x.altura)||0)-(parseInt(y.altura)||0));
+  dentro.forEach((d,i)=>{d._i=i;});
+  ultimo={lat:cLat,lon:cLon,radio:0,label:`Sector ${o.s} · Subzona ${o.sz}`,dentro,sector:o,soloLum};
+  if(searchMarker){map.removeLayer(searchMarker);searchMarker=null;}
+  if(radiusCircle){map.removeLayer(radiusCircle);radiusCircle=null;}
+  if(sectorHL) map.removeLayer(sectorHL);
+  sectorHL=L.featureGroup(o.p.map(poly=>L.polygon(poly,{color:'#E87D2B',weight:3,fillColor:'#E87D2B',fillOpacity:.08,interactive:false}))).addTo(map);
+  if(soloLum&&!tipoVisible('lampara')){ const cb=document.querySelector('#layerPanel input[data-tipo="lampara"]'); cb.checked=true; layers.lampara.addTo(map); }
+  document.getElementById('addr-input').value='';
+  map.fitBounds(sectorHL.getBounds(),{padding:[30,30],maxZoom:18});
+  renderResultado();
+  const vis=equiposVisibles().length;
+  toast(`${dentro.length} ${soloLum?'luminaria':'equipo'}${dentro.length!==1?'s':''} en el Sector ${o.s} (Subzona ${o.sz})${vis<dentro.length?` · ${vis} visibles con las capas activas`:''}`,4500);
 }
 function cerrarCtx(){ document.getElementById('ctxMenu').classList.remove('on'); }
 document.addEventListener('mousedown',e=>{ if(!e.target.closest('#ctxMenu')) cerrarCtx(); });
@@ -2404,7 +2448,7 @@ function pvPuntos(){
   const usarSel=SEL.size>0&&document.getElementById('pvSoloSel').checked;
   let pts;
   if(usarSel){
-    pts=[...SEL.values()].map(d=>Object.assign({},d,{dist:ultimo?haversine(ultimo.lat,ultimo.lon,d.lat,d.lon):0}));
+    pts=[...SEL.values()].filter(pasaFiltros).map(d=>Object.assign({},d,{dist:ultimo?haversine(ultimo.lat,ultimo.lon,d.lat,d.lon):0}));
     pts.sort((a,b)=>a.dist-b.dist);
   } else pts=equiposVisibles();
   PV.pts=pts; PV.sel=usarSel;
@@ -2412,11 +2456,14 @@ function pvPuntos(){
 }
 function abrirPreview(){
   if(!ultimo&&!SEL.size){ toast('Primero buscá equipos (dirección, clic en el mapa o mi ubicación)',4000); return; }
-  document.getElementById('pvSoloSel').checked=SEL.size>0;
+  const selVis=[...SEL.values()].filter(pasaFiltros).length;
+  document.getElementById('pvSoloSel').checked=selVis>0;
   document.getElementById('pvSelWrap').classList.toggle('on',SEL.size>0);
-  document.getElementById('pvSelTxt').textContent=`Solo selección (${SEL.size})`;
+  document.getElementById('pvSelTxt').textContent=`Solo selección (${selVis}${selVis<SEL.size?` de ${SEL.size}`:''})`;
   const pts=pvPuntos();
-  if(!pts.length){ toast('No hay equipos visibles con los filtros actuales',4000); return; }
+  if(!pts.length){ toast(SEL.size&&!selVis?'Ningún equipo seleccionado está en las capas activas':'No hay equipos visibles con las capas activas',4000); return; }
+  if(SEL.size&&selVis<SEL.size&&document.getElementById('pvSoloSel').checked)
+    toast(`${SEL.size-selVis} equipo${SEL.size-selVis>1?'s':''} seleccionado${SEL.size-selVis>1?'s':''} no se muestra${SEL.size-selVis>1?'n':''} porque su capa está desactivada`,4500);
   document.querySelectorAll('#searchbar .dd').forEach(d=>d.classList.add('collapsed'));
   PV.ori=leerPref('pvOri','land'); PV.baseK=leerPref('pvBase','claro');
   document.getElementById('pvSerie').checked=document.getElementById('lblSerie').checked;
@@ -2448,6 +2495,7 @@ function pvFit(){
   if(!PV.map) return;
   const b=L.latLngBounds(PV.pts.map(d=>[d.lat,d.lon]));
   if(ultimo&&!PV.sel&&document.getElementById('pvRadio').checked&&PV.pts.length<2) b.extend(L.latLng(ultimo.lat,ultimo.lon));
+  if(ultimo&&ultimo.sector&&!PV.sel&&document.getElementById('pvRadio').checked) ultimo.sector.p.forEach(poly=>poly[0].forEach(q=>b.extend(q)));
   if(b.getNorthEast().equals(b.getSouthWest())) PV.map.setView(b.getCenter(),18);
   else PV.map.fitBounds(b,{padding:[34,34],maxZoom:19});
 }
@@ -2468,12 +2516,12 @@ function pvRender(fit,keep){
   const leyC=Object.keys(cC).sort((a,b)=>a.localeCompare(b,'es')).map(n=>`<span class="it">${shapeSVG(clasifShape[n]||'circle','#8a96a3',12)}${esc(n)}: <b>${cC[n]}</b></span>`).join('');
   const logo=document.getElementById('header-logo').src;
   const lbl=PV.sel?`Selección de ${pts.length} equipo${pts.length===1?'':'s'}`:String(ultimo.label||'').replace(/"/g,'');
-  const radioTxt=(!PV.sel&&ultimo)?` · Radio ${ultimo.radio} m`:'';
+  const radioTxt=(!PV.sel&&ultimo&&!ultimo.sector)?` · Radio ${ultimo.radio} m`:'';
   const usuario=Auth.user?`<br>Usuario: ${esc(Auth.user)}`:'';
   let html=`<div class="pv-page pv-${ori}" id="pv-page1">
     <div class="pv-head"><img src="${logo}" alt="AUTOTROL">
       <div class="t"><b>ALUMBRADO ROSARIO · Equipamiento</b>
-        <span>${PV.sel?'':'Búsqueda: '}${esc(lbl)}${radioTxt}${subz.size?` · Subzona${subz.size>1?'s':''} ${esc([...subz].sort().join(', '))}`:''}</span></div>
+        <span>${PV.sel||(ultimo&&ultimo.sector)?'':'Búsqueda: '}${esc(lbl)}${radioTxt}${subz.size&&!(ultimo&&ultimo.sector&&!PV.sel)?` · Subzona${subz.size>1?'s':''} ${esc([...subz].sort().join(', '))}`:''}</span></div>
       <div class="m"><b>${pts.length.toLocaleString()} equipo${pts.length===1?'':'s'}</b><br>${fecha}${usuario}</div></div>
     <div id="pv-map"></div>
     <div class="pv-foot">${leyT}${leyC?'<span class="sep"></span>'+leyC:''}</div>
@@ -2488,7 +2536,7 @@ function pvRender(fit,keep){
     const obs=100-cols.reduce((a,b)=>a+b,0);
     html+=`<div class="pv-page pv-list pv-${ori}">
       <div class="ot-head"><img src="${logo}" alt="AUTOTROL">
-        <div class="ot-t"><b>Orden de trabajo · Listado de equipos</b><span>${esc(lbl)}${radioTxt}${subz.size?` · Subzona${subz.size>1?'s':''} ${esc([...subz].sort().join(', '))}`:''}</span>
+        <div class="ot-t"><b>Orden de trabajo · Listado de equipos</b><span>${esc(lbl)}${radioTxt}${subz.size&&!(ultimo&&ultimo.sector&&!PV.sel)?` · Subzona${subz.size>1?'s':''} ${esc([...subz].sort().join(', '))}`:''}</span>
           <dl class="ot-grid"><dt>Supervisor:</dt><dd>${esc(Auth.user||'')}</dd>
             <dt>Tipo de tarea:</dt><dd id="otTarea">${esc(document.getElementById('pvTarea').value)}</dd>
             <dt>Técnico asignado:</dt><dd id="otTecnico">${esc(document.getElementById('pvTecnico').value)}</dd></dl></div>
@@ -2511,7 +2559,9 @@ function pvRender(fit,keep){
   m.getContainer().classList.toggle('dark-base',!!b.dark);
   m.getContainer().classList.toggle('lbl-dark',!!b.dark);
   if(document.querySelector('#lr-sectores input').checked) SECTORES.forEach(o=>o.p.forEach(poly=>L.polygon(poly,{color:'#E53935',weight:1.2,opacity:.8,fill:false,dashArray:'5 4',interactive:false}).addTo(m)));
-  if(ultimo&&!PV.sel&&document.getElementById('pvRadio').checked){
+  if(ultimo&&ultimo.sector&&!PV.sel&&document.getElementById('pvRadio').checked)
+    ultimo.sector.p.forEach(poly=>L.polygon(poly,{color:'#E87D2B',weight:2.5,fillColor:'#E87D2B',fillOpacity:.05,interactive:false}).addTo(m));
+  else if(ultimo&&!PV.sel&&document.getElementById('pvRadio').checked){
     L.circle([ultimo.lat,ultimo.lon],{radius:ultimo.radio,color:'#E87D2B',weight:1.6,dashArray:'6 5',fillColor:'#E87D2B',fillOpacity:.04,interactive:false}).addTo(m);
     L.circleMarker([ultimo.lat,ultimo.lon],{radius:4,color:'#fff',weight:2,fillColor:'#E87D2B',fillOpacity:1,interactive:false}).addTo(m);
   }
